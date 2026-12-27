@@ -2800,6 +2800,31 @@
       ctx.closePath();
     }
 
+    function buildAdmissionAdvisories(record) {
+      const ids = Array.from(new Set([...(record.finalPicks6 || []), ...(record.top4 || [])]));
+      const topSchools = ids.map(id => SCHOOL_BY_ID[id]).filter(Boolean);
+      const advices = [];
+      if (topSchools.some(s => s.subTrack === 'ENG' && s.tier !== 'MIL')) {
+        advices.push({ title: '🗣️ 外語群英語類（15）主場進路 / Applied English Track', text: '維持英文閱讀寫作與專一（商概、數科）優勢，建議高二累積多益／GEPT 與雙語簡報競賽作品。 / Maintain reading, writing & Business Intro strengths; build TOEIC/GEPT & bilingual portfolio.' });
+      }
+      if (topSchools.some(s => s.subTrack === 'BUS' && s.tier !== 'MIL') || (record.ind && record.ind.LANG === 'TOOL')) {
+        advices.push({ title: '📊 商管跨考／跨群採計提醒 / Business Cross-Exam Tips', text: '外語群與商管群「數學(B)」及「專一（商概、數科）」相同！跨考商管主要需補強專二（會計學、經濟學），或查詢甄選是否有外語群跨採名額。 / Math B & Spec I overlap; check Spec II (Accounting/Econ) or dual-track quotas.' });
+      }
+      if (topSchools.some(s => s.track === 'CROSS')) {
+        advices.push({ title: '🌱 跨群跨域進路提醒（幼保／餐旅／設計／衛護社工） / Cross-Group Paths', text: '部分跨群科系開放「外語群」或「商管群」跨採名額，但也有系所要求改考餐旅、家政幼保、設計或衛護類專二，請核對當年度四技二專簡章採計群別！ / Verify whether programs accept your TVET cluster or require another Spec II exam.' });
+      }
+      if (topSchools.some(isMilitarySchool)) {
+        advices.push({ title: '🎖️ 國防大學／三軍官校／陸專提醒 / Military Academies', text: '高職生可用「統測成績」報考軍事正期班或士官二專班，享公費與津貼，但須注意體檢、智力測驗(100分以上)及畢業服役年限規定。 / TVET scores qualify; check medical exam, IQ test (>=100), and service commitment.' });
+      }
+      if (topSchools.some(isPoliceUni)) {
+        advices.push({ title: '🚓 中央警察大學（僅採學測！） / Central Police Univ. (GSAT Only)', text: '警大不採計統測分數！想考外事或國境警察須跨考大學「學測」（乙組採國、英、數B、社）並通過體能與體檢複試。 / Does NOT accept TVET scores—requires GSAT plus physical & medical tests.' });
+      }
+      if (topSchools.some(isPoliceCollege)) {
+        advices.push({ title: '🛡️ 臺灣警察專科學校（警專獨招） / Taiwan Police College', text: '警專不看統測也不看學測，須參加 5 月警專獨立招生筆試（乙組：國英數B史地；甲組：國英數A物化），在學公費＋每月津貼約 2.1 萬。 / Requires May solo entrance exam; public-funded with monthly stipend.' });
+      }
+      return advices;
+    }
+
     function renderReportPosterCanvas(record) {
       const canvas = document.createElement('canvas');
       const W = 920;
@@ -3051,11 +3076,51 @@
         renderSchoolGridSection('🎯 你的親選 6 個志願 / Your Top 6 Choices', f6, i => `Choice #${i + 1} / 親選志願`);
         renderSchoolGridSection('🏆 20 場淘汰賽四強 / 20-Match Bracket Top 4', record.top4, i => ['🏆 #1 Champion 總冠軍', '🥈 #2 Runner-Up 亞軍', '🥉 #3 Semifinalist 四強', '🏅 #4 Semifinalist 四強'][i]);
 
+        // 6. ADMISSION ROUTES & CROSS-EXAM REMINDERS CARD
+        const advices = buildAdmissionAdvisories(record);
+        const guideWarn = '⚠️ 官方簡章再查證 / Verify Official Guidelines：四技二專統測群別採計（含 116 學年度考科自主選考制度）、國防軍校、警大（僅採學測）與警專（獨招筆試）規定每年皆可能調整，報考前務必查證最新官方簡章。 / Verify latest official admission guides annually.';
+        const innerAdvW = CW - 44;
+        const measuredAdvs = advices.map(a => {
+          setFont(13, 800);
+          const tLines = wrapCanvasText(ctx, a.title, innerAdvW - 24);
+          setFont(12, 500);
+          const bLines = wrapCanvasText(ctx, a.text, innerAdvW - 24);
+          const boxH = 14 + tLines.length * 18 + 4 + bLines.length * 17 + 10;
+          return { tLines, bLines, boxH };
+        });
+        setFont(12, 600);
+        const warnLines = wrapCanvasText(ctx, guideWarn, innerAdvW - 24);
+        const warnBoxH = 14 + warnLines.length * 17 + 10;
+        const advSecH = 54 + measuredAdvs.reduce((s, x) => s + x.boxH + 10, 0) + warnBoxH + 14;
+        fillRectCard(PAD, y, CW, advSecH, '#ffffff', '#e2e8f0', 16);
+        if (draw) {
+          ctx.fillStyle = '#0f172a';
+          setFont(16, 800);
+          ctx.fillText('🧭 升學管道與備考提醒 / Admission Routes & Cross-Exam Reminders', PAD + 22, y + 32);
+          let ay = y + 48;
+          measuredAdvs.forEach(m => {
+            fillRectCard(PAD + 22, ay, innerAdvW, m.boxH, '#f8fafc', '#e2e8f0', 10);
+            ctx.fillStyle = '#1a4b84';
+            setFont(13, 800);
+            m.tLines.forEach((ln, idx) => ctx.fillText(ln, PAD + 34, ay + 20 + idx * 18));
+            ctx.fillStyle = '#334155';
+            setFont(12, 500);
+            const bStart = ay + 20 + m.tLines.length * 18 + 4;
+            m.bLines.forEach((ln, idx) => ctx.fillText(ln, PAD + 34, bStart + idx * 17));
+            ay += m.boxH + 10;
+          });
+          fillRectCard(PAD + 22, ay, innerAdvW, warnBoxH, '#fffbeb', '#fde68a', 10);
+          ctx.fillStyle = '#92400e';
+          setFont(12, 600);
+          warnLines.forEach((ln, idx) => ctx.fillText(ln, PAD + 34, ay + 20 + idx * 17));
+        }
+        y += advSecH + 16;
+
         // FOOTER
         if (draw) {
           ctx.fillStyle = '#64748b';
           setFont(11.5, 600);
-          ctx.fillText('📌 本圖僅供升學探索與師生討論參考，正式報考規定依當年度最新官方簡章為準 / For exploration reference only.', PAD, y + 10);
+          ctx.fillText('📌 本圖僅供升學探索與師生輔導討論參考，不代表錄取落點或最終志願定論。 / For exploration reference only.', PAD, y + 10);
         }
         return y + 32;
       };
@@ -3258,26 +3323,7 @@
       }).join('');
 
       // Dynamic Admission Advisories
-      const topSchools = record.top4.map(id => SCHOOL_BY_ID[id]);
-      const advices = [];
-      if (topSchools.some(s => s.subTrack === 'ENG' && s.tier !== 'MIL')) {
-        advices.push({ title: '🗣️ 外語群英語類（15）主場進路 / Applied English Track', text: '維持英文閱讀寫作與專一（商概、數科）優勢，建議高二累積多益／GEPT 與雙語簡報競賽作品。 / Maintain reading, writing & Business Intro strengths; build TOEIC/GEPT & bilingual portfolio.' });
-      }
-      if (topSchools.some(s => s.subTrack === 'BUS' && s.tier !== 'MIL') || record.ind.LANG === 'TOOL') {
-        advices.push({ title: '📊 商管跨考／跨群採計提醒 / Business Cross-Exam Tips', text: '外語群與商管群「數學(B)」及「專一（商概、數科）」相同！跨考商管主要需補強專二（會計學、經濟學），或查詢甄選是否有外語群跨採名額。 / Math B & Spec I overlap; check Spec II (Accounting/Econ) or dual-track quotas.' });
-      }
-      if (topSchools.some(s => s.track === 'CROSS')) {
-        advices.push({ title: '🌱 跨群跨域進路提醒（幼保／餐旅／設計／衛護社工） / Cross-Group Paths', text: '部分跨群科系開放「外語群」或「商管群」跨採名額，但也有系所要求改考餐旅、家政幼保、設計或衛護類專二，請核對當年度四技二專簡章採計群別！ / Verify whether programs accept your TVET cluster or require another Spec II exam.' });
-      }
-      if (topSchools.some(isMilitarySchool)) {
-        advices.push({ title: '🎖️ 國防大學／三軍官校／陸專提醒 / Military Academies', text: '高職生可用「統測成績」報考軍事正期班或士官二專班，享公費與津貼，但須注意體檢、智力測驗(100分以上)及畢業服役年限規定。 / TVET scores qualify; check medical exam, IQ test (>=100), and service commitment.' });
-      }
-      if (topSchools.some(s => s.id === 'S109' || s.id === 'S110')) {
-        advices.push({ title: '🚓 中央警察大學（僅採學測！） / Central Police Univ. (GSAT Only)', text: '警大不採計統測分數！想考外事或國境警察須跨考大學「學測」（乙組採國、英、數B、社）並通過體能與體檢複試。 / Does NOT accept TVET scores—requires GSAT plus physical & medical tests.' });
-      }
-      if (topSchools.some(s => s.id === 'S111' || s.id === 'S112')) {
-        advices.push({ title: '🛡️ 臺灣警察專科學校（警專獨招） / Taiwan Police College', text: '警專不看統測也不看學測，須參加 5 月警專獨立招生筆試（乙組：國英數B史地；甲組：國英數A物化），在學公費＋每月津貼約 2.1 萬。 / Requires May solo entrance exam; public-funded with monthly stipend.' });
-      }
+      const advices = buildAdmissionAdvisories(record);
       $('admissionAdviceWrap').innerHTML = advices.map(a => `
         <div class="card-soft" style="margin-bottom:8px;">
           <div style="font-weight:800; color:var(--primary);">${escapeHtml(a.title)}</div>
