@@ -621,7 +621,7 @@
         <span class="sub-en">STAGE 2 · YOUR TOP 6 CHOICES &amp; BRACKET CHAMPIONS</span>
         <h2>🏆 你的最終 6 個志願與對決冠軍榜 / Top 6 &amp; Bracket Finalists</h2>
         <div id="final6ReportBox" style="margin-bottom:14px;"></div>
-        <h3 style="margin-top:8px;">⚔️ 20 場淘汰賽四強（系統戰績排行）</h3>
+        <h3 style="margin-top:8px;">⚔️ 20 場淘汰賽四強 / 20-Match Bracket Top 4</h3>
         <div id="podiumContainer" class="podium-grid"></div>
       </div>
 
@@ -854,13 +854,13 @@
     // 1B. 測前調查表（技高群科、報考管道、技高學群、地區屬性、學校類型、13 項平衡單）
     // -------------------------------------------------------------------------
     const EXAM_ROUTES = [
-      { id: 'TCTE_HOME', label: '📝 統測（本群衝分）TVET Home Track', short: '統測本群' },
-      { id: 'TCTE_CROSS', label: '📊 統測（跨考商管／外語／餐旅等）TVET Cross-Exam', short: '統測跨考' },
-      { id: 'GSAT', label: '🎓 大學學測（申請普大／師大／警大）GSAT', short: '大學學測' },
-      { id: 'MIL_EXAM', label: '🎖️ 國防軍校（正期班／陸專二專）Military', short: '考慮軍校' },
-      { id: 'POL_EXAM', label: '🚓 警察體系（警大學測／警專獨招）Police', short: '考慮警校' },
-      { id: 'SKILL', label: '🤝 技優甄審／特殊選才／繁星 Skill / Special', short: '技優/繁星' },
-      { id: 'UNDECIDED', label: '🧭 尚未決定報考管道，先測測看 Undecided', short: '尚未決定' }
+      { id: 'TCTE_HOME', label: '📝 統測（本群衝分）TVET Home Track', short: '統測本群 TVET Home' },
+      { id: 'TCTE_CROSS', label: '📊 統測（跨考商管／外語／餐旅等）TVET Cross-Exam', short: '統測跨考 TVET Cross' },
+      { id: 'GSAT', label: '🎓 大學學測（申請普大／師大／警大）GSAT', short: '大學學測 GSAT' },
+      { id: 'MIL_EXAM', label: '🎖️ 國防軍校（正期班／陸專二專）Military', short: '考慮軍校 Military' },
+      { id: 'POL_EXAM', label: '🚓 警察體系（警大學測／警專獨招）Police', short: '考慮警校 Police' },
+      { id: 'SKILL', label: '🤝 技優甄審／特殊選才／繁星 Skill / Special', short: '技優/繁星 Skill/Star' },
+      { id: 'UNDECIDED', label: '🧭 尚未決定報考管道，先測測看 Undecided', short: '尚未決定 Undecided' }
     ];
     const EXAM_ROUTE_MAP = Object.fromEntries(EXAM_ROUTES.map(e => [e.id, e]));
 
@@ -989,19 +989,19 @@
       const notes = [];
 
       if (topSchools.some(isPoliceUni) && !exams.includes('GSAT') && !exams.includes('POL_EXAM')) {
-        notes.push('你的志願包含「中央警察大學」，但未勾選報考【學測】或【警校】；警大僅採計學測（國英數B社），不看統測！');
+        notes.push('你的志願包含「中央警察大學」，但未勾選報考【學測】或【警校】；警大僅採計學測（國英數B社），不看統測！ / Central Police Univ. requires GSAT (not TVET).');
       }
       if (topSchools.some(isPoliceCollege) && !exams.includes('POL_EXAM')) {
-        notes.push('你的志願包含「臺灣警察專科學校」，但未勾選【考慮警校】；警專需參加 5 月獨立招生筆試！');
+        notes.push('你的志願包含「臺灣警察專科學校」，但未勾選【考慮警校】；警專需參加 5 月獨立招生筆試！ / Taiwan Police College requires its May solo entrance exam.');
       }
       if (topSchools.some(isMilitarySchool) && !exams.includes('MIL_EXAM')) {
-        notes.push('你的志願包含「國防／軍事校院」，但未勾選【考慮軍校】；報考須留意國軍體檢與智力測驗(100分↑)時程。');
+        notes.push('你的志願包含「國防／軍事校院」，但未勾選【考慮軍校】；報考須留意國軍體檢與智力測驗(100分↑)時程。 / Military academies require physical & IQ check.');
       }
       if (topSchools.some(s => /僅採學測/.test(s.route) && !isPoliceUni(s)) && !exams.includes('GSAT') && !exams.includes('SKILL')) {
-        notes.push('你的志願出現「僅採學測」的一般大學校系，但你未勾選報考【大學學測】或【特殊選才】！');
+        notes.push('你的志願出現「僅採學測」的一般大學校系，但你未勾選報考【大學學測】或【特殊選才】！ / Your choices include GSAT-only general universities.');
       }
       if (/外語/.test(pre.vocGroup || '') && topSchools.some(s => s.subTrack === 'BUS' && s.tier !== 'MIL') && !exams.includes('TCTE_CROSS') && !exams.includes('GSAT')) {
-        notes.push('目前為「外語群」且未勾選【統測跨考】，但志願包含商管系——建議確認是否準備專二跨考或查詢外語群跨採名額。');
+        notes.push('目前為「外語群」且未勾選【統測跨考】，但志願包含商管系——建議確認是否準備專二跨考或查詢外語群跨採名額。 / Business depts may require TVET Cross-Exam (Acct/Econ) or dual-track quota.');
       }
       return { hasGap: notes.length > 0, notes };
     }
@@ -1785,16 +1785,16 @@
 
       const hasMilTop2 = top4.slice(0, 2).some(s => s.tier === 'MIL');
       if (indScores.STAB === 'FREE' && hasMilTop2) {
-        messages.push('你在指標題偏愛「自費自由度」，但校系對決卻讓「軍警公費校院」打進前二！這代表公費免學費與穩定分發對你其實很有吸引力，值得認真評估軍警生活規範能否接受。');
+        messages.push('你在指標題偏愛「自費自由度」，但校系對決卻讓「軍警公費校院」打進前二！這代表公費免學費與穩定分發對你其實很有吸引力，值得認真評估軍警生活規範能否接受。 / You favored civilian freedom in Stage 1, yet picked public-funded military/police schools in your Top 2—consider whether structured campus life fits you.');
       }
       if (indScores.STAB === 'STABLE' && !top4.some(s => s.tier === 'MIL')) {
-        messages.push('你在指標題期待「公費穩定保障」，但真實對決卻把軍警校院都淘汰了——代表你心底其實還是較嚮往一般大學的自由校園。');
+        messages.push('你在指標題期待「公費穩定保障」，但真實對決卻把軍警校院都淘汰了——代表你心底其實還是較嚮往一般大學的自由校園。 / You valued public-funded stability, yet eliminated military/police schools in head-to-head rounds.');
       }
       if (indScores.RISK === 'SAFE' && top4.some(s => s.id === 'S109' || s.id === 'S110' || s.id === 'S111' || s.id === 'S112' || s.subTrack === 'BUS')) {
-        messages.push('你在指標題偏向「留在本群穩健衝分」，但最終心動校系包含商管或警大/警專（需補會計經濟、學測或警專獨招），記得提早確認跨考時間成本！');
+        messages.push('你在指標題偏向「留在本群穩健衝分」，但最終心動校系包含商管或警大/警專（需補會計經濟、學測或警專獨招），記得提早確認跨考時間成本！ / You preferred staying in your home track, yet picked schools requiring Cross-Exam, GSAT, or Police Solo Exam.');
       }
       if (indScores.LANG === 'PURE' && top4[0] && top4[0].subTrack === 'BUS') {
-        messages.push('你自認偏好「純語言深度」，但最後冠軍卻是商管系！其實你對企業實務與跨域管理也有潛在興趣，可考慮「應英＋商管雙主修／跨修」。');
+        messages.push('你自認偏好「純語言深度」，但最後冠軍卻是商管系！其實你對企業實務與跨域管理也有潛在興趣，可考慮「應英＋商管雙主修／跨修」。 / You leaned Pure English in Stage 1, yet crowned a Business dept—consider double-majoring or minoring.');
       }
       return messages;
     }
@@ -2383,6 +2383,32 @@
       renderCurrentStep();
     }
 
+    function formatRouteBilingual(s) {
+      if (!s) return '';
+      const r = String(s.route || '');
+      if (isPoliceUni(s)) return `${r} · GSAT Only (No TVET)`;
+      if (isPoliceCollege(s)) return `${r} · Police Solo Exam (May)`;
+      if (isMilitarySchool(s)) return `${r} · Military Track (TVET / GSAT)`;
+      if (/僅採學測/.test(r)) return `${r} · GSAT / Special Adm. Only`;
+      const tags = [];
+      if (/外語/.test(r)) tags.push('Applied Eng (15)');
+      if (/商管/.test(r)) tags.push('Business (09)');
+      if (/餐旅/.test(r)) tags.push('Hospitality (17)');
+      if (/家政|幼保/.test(r)) tags.push('Early Ed (13)');
+      if (/設計/.test(r)) tags.push('Design (07)');
+      if (/衛護/.test(r)) tags.push('Healthcare (10)');
+      if (/學測/.test(r)) tags.push('GSAT');
+      if (/二專/.test(r)) tags.push('2-Yr');
+      const en = tags.length ? `TVET ${tags.join(' / ')}` : 'TVET Cross-Track';
+      return `${r} · ${en}`;
+    }
+
+    function formatSchoolMetaBilingual(s) {
+      const focusTag = s.focus === 'PURE' ? 'Language Core' : 'Applied / Cross-Field';
+      const goalTag = s.goal === 'ACAD' ? 'Academic & Grad Focus' : 'Career & Intern Focus';
+      return `📌 ${formatRouteBilingual(s)}\n${s.note} (${focusTag} · ${goalTag})`;
+    }
+
     function renderSchoolSide(side, s) {
       const tier = TIER_META[s.tier];
       const reg = REGION_META[s.region];
@@ -2394,7 +2420,9 @@
       $(`school${side}Zh`).textContent = s.schoolZh;
       $(`dept${side}Zh`).textContent = s.deptZh;
       $(`school${side}En`).textContent = `${s.schoolEn} · ${s.deptEn}`;
-      $(`meta${side}`).textContent = `📌 ${s.route}｜${s.note}`;
+      const metaEl = $(`meta${side}`);
+      metaEl.innerHTML = `<div><strong>📌 ${escapeHtml(formatRouteBilingual(s))}</strong></div>` +
+        `<div style="margin-top:2px;">${escapeHtml(s.note)} · <span style="opacity:0.85;">${s.focus === 'PURE' ? 'Language Core' : 'Applied/Cross-Field'} · ${s.goal === 'ACAD' ? 'Academic/Grad' : 'Job-Ready'}</span></div>`;
     }
 
     function setChoiceLockState(locked) {
@@ -2435,7 +2463,9 @@
         $('stage2Box').classList.remove('hidden');
         const fInfo = state.bracketFilterInfo;
         const filterTxt = fInfo && fInfo.hasPreFilter
-          ? (fInfo.widened ? `🎯 條件符合 ${fInfo.exactCount} 所＋相近推薦湊滿 21 所` : `🎯 依第一頁條件篩選 21 所（符合庫 ${fInfo.exactCount} 所）`)
+          ? (fInfo.widened
+              ? `🎯 Matched ${fInfo.exactCount} + ${21 - fInfo.exactCount} close picks / 符合 ${fInfo.exactCount} 所＋相近湊滿 21 所`
+              : `🎯 Filtered 21 of ${fInfo.exactCount} matched / 依條件篩選 21 所（符合 ${fInfo.exactCount} 所）`)
           : 'Knockout Round · 單敗淘汰晉級';
         $('quizModeHint').textContent = filterTxt;
 
@@ -2638,7 +2668,7 @@
         const tier = TIER_META[s.tier];
         const rankIdx = state.finalSelected.indexOf(id);
         const selCls = rankIdx >= 0 ? 'selected' : '';
-        const rankBadge = rankIdx >= 0 ? `<span class="pick-rank">志願 #${rankIdx + 1}</span>` : '';
+        const rankBadge = rankIdx >= 0 ? `<span class="pick-rank">Choice #${rankIdx + 1} / 志願</span>` : '';
         return `
           <button class="pick-card ${selCls}" data-final-pick="${id}" type="button">
             ${rankBadge}
@@ -2648,7 +2678,8 @@
             </div>
             <div style="font-weight:900; font-size:15px; padding-right:52px;">${escapeHtml(s.schoolZh)}</div>
             <div style="font-weight:800; color:var(--primary); font-size:14px;">${escapeHtml(s.deptZh)}</div>
-            <div class="muted" style="font-size:11.5px; margin-top:2px;">${escapeHtml(s.route)}</div>
+            <div class="muted" style="font-size:11.5px; margin-top:1px;">${escapeHtml(s.schoolEn)} · ${escapeHtml(s.deptEn)}</div>
+            <div class="muted" style="font-size:11px; margin-top:3px;">📌 ${escapeHtml(formatRouteBilingual(s))}</div>
           </button>
         `;
       }).join('');
@@ -2699,7 +2730,7 @@
       state.studentSubmitted = true;
       $('submitCard').style.borderColor = 'var(--ok)';
       $('submitActionReminder').className = 'notice-box notice-ok';
-      $('submitActionReminder').innerHTML = '✅ <strong>Submitted &amp; Copied! / 已完成繳交並複製交回碼！</strong>若老師指定貼回 Classroom 或班群，請直接貼上送出。';
+      $('submitActionReminder').innerHTML = '✅ <strong>Submitted &amp; Copied! / 已完成繳交並複製交回碼！</strong>Paste it back to Google Classroom or your class group if instructed. 若老師指定貼回 Classroom 或班群，請直接貼上送出。';
       $('btnConfirmSubmit').textContent = '✅ 已繳交（可再次複製） / Submitted';
     }
 
@@ -2708,10 +2739,10 @@
       const s2 = SCHOOL_BY_ID[record.top4[1]];
       const f6 = record.finalPicks6 || record.top4;
       const f1 = SCHOOL_BY_ID[f6[0]] || s1;
-      $('reportStudentBadge').textContent = `${record.className}｜${record.seat}號 ${record.name}`;
-      $('reportHeadline').textContent = `Your #1 Choice / 親選首選志願：${f1.schoolZh} ${f1.deptZh}`;
+      $('reportStudentBadge').textContent = `${record.className}｜Seat ${record.seat} (${record.seat}號) ${record.name}`;
+      $('reportHeadline').textContent = `Your #1 Choice / 親選首選志願：${f1.schoolZh} ${f1.deptZh} (${f1.schoolEn} · ${f1.deptEn})`;
       $('reportSummaryText').textContent =
-        `Decisiveness 果斷指數 ${record.decisiveness || 0}/100 · Consistency 一致率 ${record.consistencyPct || 0}% · Avg ${(record.avgMs / 1000).toFixed(1)}s/題.`;
+        `Decisiveness 果斷指數 ${record.decisiveness || 0}/100 · Consistency 一致率 ${record.consistencyPct || 0}% · Avg ${(record.avgMs / 1000).toFixed(1)}s/Q (${(record.avgMs / 1000).toFixed(1)}秒/題)`;
 
       $('submissionTextOut').value =
         `【高二校系探索V2交回】${record.className} ${record.seat}號 ${record.name}\n` +
@@ -2721,42 +2752,42 @@
       $('studentDecisivenessGrid').innerHTML = `
         <div class="stat-tile"><div class="num">${record.decisiveness || 0}</div><div class="lbl">果斷指數 Decisiveness (0-100)</div></div>
         <div class="stat-tile"><div class="num">${record.consistencyPct || 0}%</div><div class="lbl">前後一致率 Consistency</div></div>
-        <div class="stat-tile"><div class="num">${(record.avgMs / 1000).toFixed(1)}s</div><div class="lbl">平均作答秒數 Avg Time</div></div>
-        <div class="stat-tile"><div class="num">${record.extendedCount || 0}</div><div class="lbl">使用 +5s 延長次數</div></div>
+        <div class="stat-tile"><div class="num">${(record.avgMs / 1000).toFixed(1)}s</div><div class="lbl">平均作答秒數 Avg Time / Q</div></div>
+        <div class="stat-tile"><div class="num">${record.extendedCount || 0}</div><div class="lbl">+5s 延長次數 / +5s Used</div></div>
       `;
 
       const incList = record.inconsistentKeys || [];
       $('consistencyCheckBox').innerHTML = incList.length === 0
-        ? `<div class="notice-box notice-ok" style="margin-bottom:0;"><strong>✅ 100% Consistent / 隱藏檢核全數一致：</strong>在「換個樣子再問一次」的 5 組對照題中，你的立場完全前後一致！</div>`
-        : `<div class="notice-box notice-info" style="margin-bottom:0;"><strong>🔄 Consistency Check / 隱藏檢核發現搖擺指標：</strong>當換個情境再問一次時，你在 <strong>${incList.map(k => escapeHtml(INDICATORS[k].title)).join('、')}</strong> 兩題選了不同邊，代表這個面向還在思考拉扯，很適合找導師聊聊！</div>`;
+        ? `<div class="notice-box notice-ok" style="margin-bottom:0;"><strong>✅ 100% Consistent / 隱藏檢核全數一致：</strong>在「換個樣子再問一次」的 5 組對照題中，你的立場完全前後一致！Across all 5 paired control questions, your choices stayed completely steady.</div>`
+        : `<div class="notice-box notice-info" style="margin-bottom:0;"><strong>🔄 Consistency Check / 隱藏檢核發現搖擺指標：</strong>當換個情境再問一次時，你在 <strong>${incList.map(k => escapeHtml(INDICATORS[k].title)).join('、')}</strong> 兩題選了不同邊，代表這個面向還在思考拉扯，很適合找導師聊聊！ You picked different sides on the reworded control questions above—great topics to discuss with your teacher.</div>`;
 
       // Pre-Quiz Family Alignment, Exam Route Fit & 13-Item Balance Sheet Summary
       const pre = record.pre || {};
       const famEval = evaluateFamilyAlignment(record);
       const examEval = evaluateExamRouteAlignment(record);
       if (!famEval.hasData && !(pre.exams && pre.exams.length)) {
-        $('familyAlignmentBox').innerHTML = '<div class="notice-box notice-info" style="margin-bottom:0;">此筆資料未含測前方向與平衡單紀錄（舊版代碼相容模式）。</div>';
+        $('familyAlignmentBox').innerHTML = '<div class="notice-box notice-info" style="margin-bottom:0;">Legacy record without pre-quiz questionnaire data. / 此筆資料未含測前方向與平衡單紀錄（舊版代碼相容模式）。</div>';
       } else {
-        const selfTxt = (pre.int || []).map(id => TRACK_MAP[id] ? TRACK_MAP[id].short : id).join('、') || '無';
-        const famTxt = (pre.fam || []).map(id => TRACK_MAP[id] ? TRACK_MAP[id].short : id).join('、') || '未填（完全由自己決定）';
-        const regTxt = (pre.regTier || []).map(id => REG_TIER_MAP[id] ? REG_TIER_MAP[id].label.split(' ')[0] : id).join('、') || '不限';
-        const examTxt = formatExamList(pre.exams) || '未指定';
+        const selfTxt = (pre.int || []).map(id => TRACK_MAP[id] ? TRACK_MAP[id].short : id).join('、') || 'None / 無';
+        const famTxt = (pre.fam || []).map(id => TRACK_MAP[id] ? TRACK_MAP[id].short : id).join('、') || 'Optional (Self-decided) / 未填（完全由自己決定）';
+        const regTxt = (pre.regTier || []).map(id => REG_TIER_MAP[id] ? REG_TIER_MAP[id].label : id).join('、') || 'Any / 不限';
+        const examTxt = formatExamList(pre.exams) || 'Not specified / 未指定';
         let famNotice = '';
         if (!famEval.famExp.length) {
-          famNotice = '<div class="notice-box notice-ok" style="margin-top:8px; margin-bottom:0;">✨ 家人給予充分探索空間（未指定特定學群）。</div>';
+          famNotice = '<div class="notice-box notice-ok" style="margin-top:8px; margin-bottom:0;">✨ 家人給予充分探索空間（未指定特定學群）。 / Your family gave you full space to explore without specifying fixed clusters.</div>';
         } else if (famEval.gapAlert) {
-          famNotice = `<div class="notice-box notice-warn" style="margin-top:8px; margin-bottom:0;"><strong>👨‍👩‍👧 親師／家人期待落差提醒 / Family Expectation Gap：</strong>你最感興趣的「${escapeHtml(selfTxt)}」與家人期待的「${escapeHtml(famTxt)}」目前沒有交集。${famEval.topMatchesFam ? '但你在淘汰賽中仍留住了部分符合家人期待的校系！' : '建議整理自己的選校理由與就業實例，找時間和家人或導師展開對話。'}</div>`;
+          famNotice = `<div class="notice-box notice-warn" style="margin-top:8px; margin-bottom:0;"><strong>👨‍👩‍👧 親師／家人期待落差提醒 / Family Expectation Gap：</strong>你最感興趣的「${escapeHtml(selfTxt)}」與家人期待的「${escapeHtml(famTxt)}」目前沒有交集。${famEval.topMatchesFam ? '但你在淘汰賽中仍留住了部分符合家人期待的校系！' : '建議整理自己的選校理由與就業實例，找時間和家人或導師展開對話。'} Your top clusters currently have zero overlap with your family's picks—prepare concrete career examples to talk with them.</div>`;
         } else {
           const ovTxt = famEval.overlapIds.map(id => TRACK_MAP[id] ? TRACK_MAP[id].short : id).join('、');
-          famNotice = `<div class="notice-box notice-ok" style="margin-top:8px; margin-bottom:0;"><strong>🤝 Self &amp; Family Overlap / 共識交集：</strong>你與家人共同關注「${escapeHtml(ovTxt)}」！有共識能讓備考與填志願更有支持力量。</div>`;
+          famNotice = `<div class="notice-box notice-ok" style="margin-top:8px; margin-bottom:0;"><strong>🤝 Self &amp; Family Overlap / 共識交集：</strong>你與家人共同關注「${escapeHtml(ovTxt)}」！有共識能讓備考與填志願更有支持力量。 Shared priorities with family provide great support.</div>`;
         }
         const examNotice = examEval.hasGap
           ? `<div class="notice-box notice-danger" style="margin-top:8px; margin-bottom:0;"><strong>📝 報考管道與志願衝突提醒 / Exam Route Check：</strong><ul style="margin:4px 0 0; padding-left:18px;">${examEval.notes.map(n => `<li>${escapeHtml(n)}</li>`).join('')}</ul></div>`
           : '';
         $('familyAlignmentBox').innerHTML = `
           <div class="card-soft">
-            <div><strong>🏫 目前群科 Cluster：</strong>${escapeHtml(pre.vocGroup || '未填')}｜<strong>📝 預計報考管道 Exams：</strong>${escapeHtml(examTxt)}</div>
-            <div style="margin-top:4px;"><strong>🏠 居住縣市 City：</strong>${escapeHtml(pre.city || '未填')}｜<strong>🗺️ 嚮往地區屬性 Regions：</strong>${escapeHtml(regTxt)}</div>
+            <div><strong>🏫 目前群科 Cluster：</strong>${escapeHtml(pre.vocGroup || 'Not set / 未填')}｜<strong>📝 預計報考管道 Exams：</strong>${escapeHtml(examTxt)}</div>
+            <div style="margin-top:4px;"><strong>🏠 居住縣市 City：</strong>${escapeHtml(pre.city || 'Not set / 未填')}｜<strong>🗺️ 嚮往地區屬性 Regions：</strong>${escapeHtml(regTxt)}</div>
             <div style="margin-top:4px;"><strong>💡 我的感興趣學群 My Picks：</strong>${escapeHtml(selfTxt)}｜<strong>👨‍👩‍👧 家人期待 Family Picks：</strong>${escapeHtml(famTxt)}</div>
             ${famNotice}
             ${examNotice}
@@ -2770,9 +2801,9 @@
         const showList = topItems.length ? topItems : rankedBal.slice(0, 3);
         $('balanceTopBox').innerHTML = `
           <div class="card-soft">
-            <div style="font-weight:800; color:var(--primary); margin-bottom:4px;">📊 Top Priorities in Decision Balance Sheet / 平衡單最重視因素（滿分 5 分）：</div>
+            <div style="font-weight:800; color:var(--primary); margin-bottom:4px;">📊 Top Priorities in Decision Balance Sheet / 平衡單最重視因素（Max 5 分）：</div>
             <div style="display:flex; flex-wrap:wrap; gap:6px;">
-              ${showList.map(x => `<span class="tag tag-pub">${escapeHtml(x.item.zh.replace(/^\d+\.\s*/, ''))} (${escapeHtml(x.item.en)})：${x.score} 分</span>`).join('')}
+              ${showList.map(x => `<span class="tag tag-pub">${escapeHtml(x.item.zh.replace(/^\d+\.\s*/, ''))} (${escapeHtml(x.item.en)})：${x.score} 分 / pts</span>`).join('')}
             </div>
           </div>
         `;
@@ -2818,10 +2849,12 @@
             const tier = TIER_META[s.tier];
             return `
               <div class="podium-card ${i === 0 ? 'champion' : ''}">
-                <div style="font-size:12px; font-weight:800; color:var(--accent); margin-bottom:3px;">🎯 親選志願 #${i + 1}</div>
+                <div style="font-size:12px; font-weight:800; color:var(--accent); margin-bottom:3px;">🎯 Choice #${i + 1} / 親選志願</div>
                 <div style="font-weight:900; font-size:15px;">${escapeHtml(s.schoolZh)}</div>
                 <div style="font-weight:800; color:var(--primary); font-size:14px;">${escapeHtml(s.deptZh)}</div>
-                <div class="muted" style="font-size:11.5px; margin-top:3px;"><span class="tag ${tier.cls}">${tier.label}</span> ${escapeHtml(s.route)}</div>
+                <div class="muted" style="font-size:11.5px; margin-top:1px;">${escapeHtml(s.schoolEn)} · ${escapeHtml(s.deptEn)}</div>
+                <div class="muted" style="font-size:11px; margin-top:4px;"><span class="tag ${tier.cls}">${tier.label}</span></div>
+                <div class="muted" style="font-size:11px; margin-top:3px;">📌 ${escapeHtml(formatRouteBilingual(s))}</div>
               </div>
             `;
           }).join('')}
@@ -2838,12 +2871,13 @@
           <div class="podium-card ${cls}">
             <div style="font-size:12px; font-weight:800; color:var(--accent); margin-bottom:4px;">${podiumLabels[i]}</div>
             <div style="font-weight:900; font-size:16px;">${escapeHtml(s.schoolZh)}</div>
-            <div style="font-weight:800; color:var(--primary); margin-bottom:4px;">${escapeHtml(s.deptZh)}</div>
+            <div style="font-weight:800; color:var(--primary);">${escapeHtml(s.deptZh)}</div>
+            <div class="muted" style="font-size:11.5px; margin-bottom:5px;">${escapeHtml(s.schoolEn)} · ${escapeHtml(s.deptEn)}</div>
             <div style="display:flex; gap:5px; flex-wrap:wrap; margin-bottom:4px;">
               <span class="tag ${tier.cls}">${tier.label}</span>
               <span class="tag tag-neutral">${REGION_META[s.region].label}</span>
             </div>
-            <div class="muted" style="font-size:12px;">${escapeHtml(s.route)}</div>
+            <div class="muted" style="font-size:11.5px;">📌 ${escapeHtml(formatRouteBilingual(s))}</div>
           </div>
         `;
       }).join('');
@@ -2852,22 +2886,22 @@
       const topSchools = record.top4.map(id => SCHOOL_BY_ID[id]);
       const advices = [];
       if (topSchools.some(s => s.subTrack === 'ENG' && s.tier !== 'MIL')) {
-        advices.push({ title: '🗣️ 外語群英語類（15）主場進路', text: '維持英文閱讀寫作與專一（商概、數科）優勢，建議高二累積多益／GEPT 與雙語簡報競賽作品。' });
+        advices.push({ title: '🗣️ 外語群英語類（15）主場進路 / Applied English Track', text: '維持英文閱讀寫作與專一（商概、數科）優勢，建議高二累積多益／GEPT 與雙語簡報競賽作品。 / Maintain reading, writing & Business Intro strengths; build TOEIC/GEPT & bilingual portfolio.' });
       }
       if (topSchools.some(s => s.subTrack === 'BUS' && s.tier !== 'MIL') || record.ind.LANG === 'TOOL') {
-        advices.push({ title: '📊 商管跨考／跨群採計提醒', text: '外語群與商管群「數學(B)」及「專一（商概、數科）」相同！跨考商管主要需補強專二（會計學、經濟學），或查詢甄選是否有外語群跨採名額。' });
+        advices.push({ title: '📊 商管跨考／跨群採計提醒 / Business Cross-Exam Tips', text: '外語群與商管群「數學(B)」及「專一（商概、數科）」相同！跨考商管主要需補強專二（會計學、經濟學），或查詢甄選是否有外語群跨採名額。 / Math B & Spec I overlap; check Spec II (Accounting/Econ) or dual-track quotas.' });
       }
       if (topSchools.some(s => s.track === 'CROSS')) {
-        advices.push({ title: '🌱 跨群跨域進路提醒（幼保／餐旅／設計／衛護社工）', text: '部分跨群科系開放「外語群」或「商管群」跨採名額，但也有系所要求改考餐旅、家政幼保、設計或衛護類專二，請核對當年度四技二專簡章採計群別！' });
+        advices.push({ title: '🌱 跨群跨域進路提醒（幼保／餐旅／設計／衛護社工） / Cross-Group Paths', text: '部分跨群科系開放「外語群」或「商管群」跨採名額，但也有系所要求改考餐旅、家政幼保、設計或衛護類專二，請核對當年度四技二專簡章採計群別！ / Verify whether programs accept your TVET cluster or require another Spec II exam.' });
       }
       if (topSchools.some(isMilitarySchool)) {
-        advices.push({ title: '🎖️ 國防大學／三軍官校／陸專提醒', text: '高職生可用「統測成績」報考軍事正期班或士官二專班，享公費與津貼，但須注意體檢、智力測驗(100分以上)及畢業服役年限規定。' });
+        advices.push({ title: '🎖️ 國防大學／三軍官校／陸專提醒 / Military Academies', text: '高職生可用「統測成績」報考軍事正期班或士官二專班，享公費與津貼，但須注意體檢、智力測驗(100分以上)及畢業服役年限規定。 / TVET scores qualify; check medical exam, IQ test (>=100), and service commitment.' });
       }
       if (topSchools.some(s => s.id === 'S109' || s.id === 'S110')) {
-        advices.push({ title: '🚓 中央警察大學（僅採學測！）', text: '警大不採計統測分數！想考外事或國境警察須跨考大學「學測」（乙組採國、英、數B、社）並通過體能與體檢複試。' });
+        advices.push({ title: '🚓 中央警察大學（僅採學測！） / Central Police Univ. (GSAT Only)', text: '警大不採計統測分數！想考外事或國境警察須跨考大學「學測」（乙組採國、英、數B、社）並通過體能與體檢複試。 / Does NOT accept TVET scores—requires GSAT plus physical & medical tests.' });
       }
       if (topSchools.some(s => s.id === 'S111' || s.id === 'S112')) {
-        advices.push({ title: '🛡️ 臺灣警察專科學校（警專獨招）', text: '警專不看統測也不看學測，須參加 5 月警專獨立招生筆試（乙組：國英數B史地；甲組：國英數A物化），在學公費＋每月津貼約 2.1 萬。' });
+        advices.push({ title: '🛡️ 臺灣警察專科學校（警專獨招） / Taiwan Police College', text: '警專不看統測也不看學測，須參加 5 月警專獨立招生筆試（乙組：國英數B史地；甲組：國英數A物化），在學公費＋每月津貼約 2.1 萬。 / Requires May solo entrance exam; public-funded with monthly stipend.' });
       }
       $('admissionAdviceWrap').innerHTML = advices.map(a => `
         <div class="card-soft" style="margin-bottom:8px;">
@@ -2951,7 +2985,7 @@
 
       if (state.cloudSyncedTs === record.ts) {
         box.className = 'notice-box notice-ok';
-        box.textContent = '✅ 已成功傳送至老師的 Google 試算表！';
+        box.textContent = '✅ Synced to Teacher\'s Google Sheet! / 已成功傳送至老師的 Google 試算表！';
         return;
       }
 
@@ -2984,7 +3018,7 @@
             })
             .catch(() => {
               box.className = 'notice-box notice-warn';
-              box.textContent = '⚠️ 雲端自動傳送未成功，請務必點擊下方「確認繳交給老師」複製交回碼貼給老師！';
+              box.textContent = '⚠️ Auto-sync failed — please click Submit below to copy your code! / 雲端自動傳送未成功，請務必點擊下方「確認繳交給老師」複製交回碼貼給老師！';
               retryBtn.classList.remove('hidden');
             });
         });
