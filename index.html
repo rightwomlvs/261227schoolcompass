@@ -575,21 +575,38 @@
 
       <!-- Explicit Submit Card -->
       <div class="card" id="submitCard" style="border: 2px solid var(--accent);">
-        <h2>📤 最後一步：按下繳交鍵給老師 / Final Step: Submit</h2>
+        <h2>📤 最後一步：繳交結果給老師 / Final Step: Submit</h2>
         <div id="submitActionReminder" class="notice-box notice-warn" style="font-weight: 700;">
-          ⏳ <strong>Not submitted yet! / 尚未按下繳交鍵！</strong>請點擊下方按鈕完成送出並複製交回碼。Click below to submit &amp; copy your result code.
+          ⏳ <strong>Not submitted yet! / 尚未按下繳交鍵！</strong>請點擊下方「一鍵下載結果長圖」存成圖片貼回 Google Classroom，系統也會同步寫入老師的雲端試算表！ Click below to save your report image (PNG) &amp; sync to teacher's Sheet.
         </div>
         <div id="cloudSubmitStatus" class="notice-box notice-info"></div>
-        <p class="muted" style="margin: 0 0 8px;">
-          按下按鈕將複製「完整交回訊息」（若老師指定貼回 Classroom 或班群，請直接貼上送出） / Click below to copy your submission code:
-        </p>
-        <textarea id="submissionTextOut" class="token-box" rows="4" readonly></textarea>
-        <div style="display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px;">
-          <button id="btnConfirmSubmit" class="btn btn-accent btn-lg" type="button">📤 確認繳交給老師（送出並複製交回碼） / Submit Result</button>
+        <div style="display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px;">
+          <button id="btnDownloadPosterPng" class="btn btn-accent btn-lg" type="button">📸 一鍵下載完整結果長圖 (貼回 Classroom) / Save Report PNG</button>
           <button id="btnRetryCloud" class="btn btn-outline hidden" type="button">☁️ 重新傳送 / Retry Cloud</button>
           <button id="btnRetakeQuiz" class="btn btn-ghost" type="button">🔄 重新探索 / Try Again</button>
         </div>
         <div id="copyFeedback" class="muted" style="margin-top: 8px; color: var(--ok); font-weight: 700;"></div>
+
+        <div id="posterPreviewWrap" class="card-soft hidden" style="margin-top: 12px; text-align: center;">
+          <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:8px; margin-bottom:8px;">
+            <span style="font-weight:800; color:var(--primary); font-size:13.5px;">🖼️ 長圖已產生！手機可長按圖片儲存，或點「分享」直接傳到 Classroom / Long-press to save or tap Share</span>
+            <button id="btnSharePosterPng" class="btn btn-primary hidden" type="button" style="padding:6px 12px; font-size:12.5px;">📲 分享圖片 / Share PNG</button>
+          </div>
+          <img id="posterPreviewImg" alt="School Compass Result Poster" style="max-width:100%; height:auto; border-radius:12px; border:1px solid var(--border); box-shadow:0 4px 16px rgba(15,23,42,0.08);" />
+        </div>
+
+        <details id="fallbackCodeDetails" style="margin-top: 12px;">
+          <summary style="cursor:pointer; font-size:13px; font-weight:700; color:var(--ink-muted);">
+            📋 備用離線文字交回碼（網路斷線或老師要求貼文字時展開） / Offline Fallback Text Code
+          </summary>
+          <div style="margin-top: 8px;">
+            <p class="muted" style="margin: 0 0 6px; font-size: 12.5px;">
+              若雲端寫入失敗或無法上傳圖片，可複製下方交回碼貼回 Classroom 或班群給老師匯入：
+            </p>
+            <textarea id="submissionTextOut" class="token-box" rows="3" readonly></textarea>
+            <button id="btnConfirmSubmit" class="btn btn-outline" type="button" style="margin-top:8px;">📋 確認繳交並複製文字交回碼 / Copy Fallback Code</button>
+          </div>
+        </details>
       </div>
 
       <!-- Decisiveness & Consistency Card -->
@@ -2721,17 +2738,375 @@
     function resetSubmitUi() {
       $('submitCard').style.borderColor = 'var(--accent)';
       $('submitActionReminder').className = 'notice-box notice-warn';
-      $('submitActionReminder').innerHTML = '⏳ <strong>Not submitted yet! / 尚未按下繳交鍵！</strong>請點擊下方按鈕完成送出並複製交回碼。Click below to submit &amp; copy.';
-      $('btnConfirmSubmit').textContent = '📤 確認繳交給老師（送出並複製交回碼） / Submit Result';
+      $('submitActionReminder').innerHTML = '⏳ <strong>Not submitted yet! / 尚未按下繳交鍵！</strong>請點擊下方「一鍵下載完整結果長圖」存圖貼回 Google Classroom！ Click below to save report image (PNG) &amp; submit.';
+      $('btnDownloadPosterPng').textContent = '📸 一鍵下載完整結果長圖 (貼回 Classroom) / Save Report PNG';
+      $('btnConfirmSubmit').textContent = '📋 確認繳交並複製文字交回碼 / Copy Fallback Code';
       $('copyFeedback').textContent = '';
+      $('posterPreviewWrap').classList.add('hidden');
+      state.lastPosterBlob = null;
     }
 
-    function markStudentSubmitted() {
+    function markStudentSubmitted(viaPoster) {
       state.studentSubmitted = true;
       $('submitCard').style.borderColor = 'var(--ok)';
       $('submitActionReminder').className = 'notice-box notice-ok';
-      $('submitActionReminder').innerHTML = '✅ <strong>Submitted &amp; Copied! / 已完成繳交並複製交回碼！</strong>Paste it back to Google Classroom or your class group if instructed. 若老師指定貼回 Classroom 或班群，請直接貼上送出。';
-      $('btnConfirmSubmit').textContent = '✅ 已繳交（可再次複製） / Submitted';
+      $('submitActionReminder').innerHTML = viaPoster
+        ? '✅ <strong>Report PNG Saved &amp; Submitted! / 已產生結果長圖並完成繳交！</strong>請將圖片附件上傳至 Google Classroom 作業即可！ Attach the saved PNG to your Classroom assignment.'
+        : '✅ <strong>Submitted &amp; Copied! / 已完成繳交並複製交回碼！</strong>Paste it back to Google Classroom or your class group if instructed.';
+      $('btnDownloadPosterPng').textContent = '✅ 已下載長圖（點此再次產生） / Save PNG Again';
+      $('btnConfirmSubmit').textContent = '✅ 已繳交（可再次複製） / Copied';
+    }
+
+    function wrapCanvasText(ctx, text, maxWidth) {
+      const str = String(text == null ? '' : text);
+      if (!str) return [''];
+      const lines = [];
+      str.split('\n').forEach(para => {
+        let cur = '';
+        for (let i = 0; i < para.length; i++) {
+          const ch = para[i];
+          const test = cur + ch;
+          if (ctx.measureText(test).width > maxWidth && cur.length > 0) {
+            // Try breaking at last space if ASCII word
+            const lastSp = cur.lastIndexOf(' ');
+            if (lastSp > Math.floor(cur.length * 0.55) && /[A-Za-z0-9]/.test(ch)) {
+              lines.push(cur.slice(0, lastSp));
+              cur = cur.slice(lastSp + 1) + ch;
+            } else {
+              lines.push(cur);
+              cur = ch;
+            }
+          } else {
+            cur = test;
+          }
+        }
+        if (cur || para === '') lines.push(cur);
+      });
+      return lines;
+    }
+
+    function roundRectPath(ctx, x, y, w, h, r) {
+      const rad = Math.min(r, w / 2, h / 2);
+      ctx.beginPath();
+      ctx.moveTo(x + rad, y);
+      ctx.lineTo(x + w - rad, y);
+      ctx.quadraticCurveTo(x + w, y, x + w, y + rad);
+      ctx.lineTo(x + w, y + h - rad);
+      ctx.quadraticCurveTo(x + w, y + h, x + w - rad, y + h);
+      ctx.lineTo(x + rad, y + h);
+      ctx.quadraticCurveTo(x, y + h, x, y + h - rad);
+      ctx.lineTo(x, y + rad);
+      ctx.quadraticCurveTo(x, y, x + rad, y);
+      ctx.closePath();
+    }
+
+    function renderReportPosterCanvas(record) {
+      const canvas = document.createElement('canvas');
+      const W = 920;
+      const PAD = 32;
+      const CW = W - PAD * 2;
+      const FONT = '"Noto Sans TC", "PingFang TC", "Microsoft JhengHei", system-ui, sans-serif';
+      const ctx = canvas.getContext('2d');
+
+      const f6 = record.finalPicks6 || record.top4;
+      const f1 = SCHOOL_BY_ID[f6[0]] || SCHOOL_BY_ID[record.top4[0]];
+      const pre = record.pre || {};
+      const famEval = evaluateFamilyAlignment(record);
+      const examEval = evaluateExamRouteAlignment(record);
+      const incList = record.inconsistentKeys || [];
+      const contrasts = record.contrasts || [];
+
+      const runPass = (draw) => {
+        let y = 28;
+        const setFont = (size, weight) => { ctx.font = `${weight || 500} ${size}px ${FONT}`; };
+        const fillRectCard = (x, cy, w, h, fill, stroke, r) => {
+          if (!draw) return;
+          roundRectPath(ctx, x, cy, w, h, r || 16);
+          ctx.fillStyle = fill;
+          ctx.fill();
+          if (stroke) {
+            ctx.lineWidth = 1.5;
+            ctx.strokeStyle = stroke;
+            ctx.stroke();
+          }
+        };
+        const drawWrapped = (text, x, ty, maxW, lineH, color, size, weight) => {
+          setFont(size, weight);
+          const lines = wrapCanvasText(ctx, text, maxW);
+          if (draw) {
+            ctx.fillStyle = color;
+            lines.forEach((ln, idx) => ctx.fillText(ln, x, ty + idx * lineH));
+          }
+          return lines.length * lineH;
+        };
+
+        // Background
+        if (draw) {
+          ctx.fillStyle = '#f6f8fc';
+          ctx.fillRect(0, 0, W, canvas.height / 2);
+        }
+
+        // 1. HERO HEADER
+        const dtStr = new Date(Number(record.ts || Date.now())).toLocaleString('zh-TW', { hour12: false });
+        const heroTitle = `Your #1 Choice / 首選：${f1.schoolZh} ${f1.deptZh}`;
+        const heroSub = `${f1.schoolEn} · ${f1.deptEn}`;
+        setFont(22, 800);
+        const hTitleLines = wrapCanvasText(ctx, heroTitle, CW - 48);
+        setFont(14, 600);
+        const hSubLines = wrapCanvasText(ctx, heroSub, CW - 48);
+        const heroH = 66 + hTitleLines.length * 30 + hSubLines.length * 20 + 18;
+        if (draw) {
+          const grad = ctx.createLinearGradient(PAD, y, PAD + CW, y + heroH);
+          grad.addColorStop(0, '#1a4b84');
+          grad.addColorStop(1, '#0f3460');
+          roundRectPath(ctx, PAD, y, CW, heroH, 18);
+          ctx.fillStyle = grad;
+          ctx.fill();
+          ctx.fillStyle = 'rgba(255,255,255,0.88)';
+          setFont(13, 700);
+          ctx.fillText(`🧭 School Compass｜${record.className} · ${record.seat}號 ${record.name} · ${dtStr}`, PAD + 24, y + 34);
+          ctx.fillStyle = '#ffffff';
+          setFont(22, 800);
+          hTitleLines.forEach((ln, idx) => ctx.fillText(ln, PAD + 24, y + 68 + idx * 30));
+          ctx.fillStyle = 'rgba(255,255,255,0.9)';
+          setFont(14, 600);
+          const subStart = y + 68 + hTitleLines.length * 30 + 2;
+          hSubLines.forEach((ln, idx) => ctx.fillText(ln, PAD + 24, subStart + idx * 20));
+        }
+        y += heroH + 18;
+
+        // 2. DECISIVENESS & CONSISTENCY CARD
+        const conTxt = incList.length === 0
+          ? '✅ 100% Consistent / 隱藏檢核全數一致：5 paired control items matched completely.'
+          : `🔄 Consistency Swing / 搖擺指標：${incList.map(k => INDICATORS[k].title).join('、')}`;
+        setFont(13.5, 600);
+        const conLines = wrapCanvasText(ctx, conTxt, CW - 64);
+        const decBoxH = 148 + conLines.length * 20;
+        fillRectCard(PAD, y, CW, decBoxH, '#ffffff', '#e2e8f0', 16);
+        if (draw) {
+          ctx.fillStyle = '#0f172a';
+          setFont(16, 800);
+          ctx.fillText('⚡ 果斷指數與一致性檢核 / Decisiveness & Consistency', PAD + 22, y + 32);
+        }
+        const tiles = [
+          { val: `${record.decisiveness || 0}`, lbl: '果斷指數 Decisiveness' },
+          { val: `${record.consistencyPct || 0}%`, lbl: '一致率 Consistency' },
+          { val: `${(Number(record.avgMs || 0) / 1000).toFixed(1)}s`, lbl: '平均秒數 Avg Time/Q' },
+          { val: `${record.extendedCount || 0}`, lbl: '+5s 延長次數 Used' }
+        ];
+        const tileW = (CW - 44 - 30) / 4;
+        tiles.forEach((t, idx) => {
+          const tx = PAD + 22 + idx * (tileW + 10);
+          fillRectCard(tx, y + 48, tileW, 68, '#f8fafc', '#e2e8f0', 12);
+          if (draw) {
+            ctx.fillStyle = '#1a4b84';
+            setFont(22, 800);
+            ctx.fillText(t.val, tx + 14, y + 78);
+            ctx.fillStyle = '#475569';
+            setFont(11.5, 600);
+            ctx.fillText(t.lbl, tx + 14, y + 100);
+          }
+        });
+        fillRectCard(PAD + 22, y + 128, CW - 44, conLines.length * 20 + 16, incList.length ? '#eff6ff' : '#ecfdf5', incList.length ? '#bfdbfe' : '#a7f3d0', 10);
+        if (draw) {
+          ctx.fillStyle = incList.length ? '#1e40af' : '#065f46';
+          setFont(13.5, 600);
+          conLines.forEach((ln, idx) => ctx.fillText(ln, PAD + 34, y + 150 + idx * 20));
+        }
+        y += decBoxH + 16;
+
+        // 3. PRE-QUIZ ALIGNMENT & BALANCE SHEET CARD
+        if (famEval.hasData || (pre.exams && pre.exams.length)) {
+          const selfTxt = (pre.int || []).map(id => TRACK_MAP[id] ? TRACK_MAP[id].short : id).join('、') || 'None';
+          const famTxt = (pre.fam || []).map(id => TRACK_MAP[id] ? TRACK_MAP[id].short : id).join('、') || 'Optional (Self-decided) / 未填';
+          const examTxt = formatExamList(pre.exams) || '未指定';
+          const balTop = formatBalanceTop(pre.bal) || '皆為 3 分中性';
+          const l1 = `🏫 群科 Cluster：${pre.vocGroup || '-'} ｜ 🏠 縣市 City：${pre.city || '-'} ｜ 📝 管道 Exams：${examTxt}`;
+          const l2 = `💡 自選學群 My Picks：${selfTxt} ｜ 👨‍👩‍👧 家人期待 Family：${famTxt}`;
+          const l3 = `📊 平衡單重視 Top：${balTop}`;
+          const gapLine = famEval.gapAlert
+            ? `👨‍👩‍👧 Family Expectation Gap / 親師期待落差：自選與家人期待目前無交集，建議展開對話。`
+            : (examEval.hasGap ? `📝 Exam Route Check / 報考管道衝突：${examEval.notes[0]}` : '');
+
+          const innerW = CW - 44;
+          let py = y + 48;
+          const h1 = drawWrapped(l1, PAD + 22, py, innerW, 20, '#0f172a', 13, 600); py += h1 + 6;
+          const h2 = drawWrapped(l2, PAD + 22, py, innerW, 20, '#0f172a', 13, 600); py += h2 + 6;
+          const h3 = drawWrapped(l3, PAD + 22, py, innerW, 20, '#1a4b84', 13, 700); py += h3 + 6;
+          let hGap = 0;
+          if (gapLine) {
+            setFont(13, 700);
+            const gLines = wrapCanvasText(ctx, gapLine, innerW - 24);
+            hGap = gLines.length * 20 + 18;
+            py += hGap + 6;
+          }
+          const cardH = py - y + 10;
+          fillRectCard(PAD, y, CW, cardH, '#ffffff', '#e2e8f0', 16);
+          if (draw) {
+            ctx.fillStyle = '#0f172a';
+            setFont(16, 800);
+            ctx.fillText('⚖️ 自我興趣、家人期待與平衡單 / Pre-Quiz Alignment', PAD + 22, y + 32);
+            let dy = y + 54;
+            dy += drawWrapped(l1, PAD + 22, dy, innerW, 20, '#0f172a', 13, 600) + 6;
+            dy += drawWrapped(l2, PAD + 22, dy, innerW, 20, '#0f172a', 13, 600) + 6;
+            dy += drawWrapped(l3, PAD + 22, dy, innerW, 20, '#1a4b84', 13, 700) + 6;
+            if (gapLine) {
+              fillRectCard(PAD + 22, dy - 12, innerW, hGap, '#fffbeb', '#fde68a', 10);
+              drawWrapped(gapLine, PAD + 34, dy + 8, innerW - 24, 20, '#92400e', 13, 700);
+            }
+          }
+          y += cardH + 16;
+        }
+
+        // 4. 5 PURE INDICATORS CARD
+        const indCardH = 62 + IND_ORDER.length * 56 + (contrasts.length ? 40 : 24);
+        fillRectCard(PAD, y, CW, indCardH, '#ffffff', '#e2e8f0', 16);
+        if (draw) {
+          ctx.fillStyle = '#0f172a';
+          setFont(16, 800);
+          ctx.fillText('🧭 5 大純選校價值觀指標 / 5 Decision Indicators', PAD + 22, y + 32);
+          IND_ORDER.forEach((k, idx) => {
+            const meta = INDICATORS[k];
+            const pair = (record.ind.raw && record.ind.raw[k]) || {};
+            const lc = Number(pair[meta.leftKey] || 0);
+            const rc = Number(pair[meta.rightKey] || 0);
+            const tot = lc + rc || 2;
+            const lPct = Math.round((lc / tot) * 100);
+            const rPct = 100 - lPct;
+            const ry = y + 60 + idx * 56;
+            ctx.fillStyle = '#0f172a';
+            setFont(13, 700);
+            ctx.fillText(meta.title, PAD + 22, ry);
+            ctx.fillStyle = '#1a4b84';
+            setFont(12, 700);
+            ctx.fillText(`${meta.leftLabel} ${lPct}%`, PAD + 22, ry + 35);
+            ctx.fillStyle = '#d45531';
+            const rLabel = `${rPct}% ${meta.rightLabel}`;
+            const rw = ctx.measureText(rLabel).width;
+            ctx.fillText(rLabel, PAD + CW - 22 - rw, ry + 35);
+            // Spectrum bar
+            const barW = CW - 44;
+            roundRectPath(ctx, PAD + 22, ry + 8, barW, 12, 6);
+            ctx.fillStyle = '#d45531';
+            ctx.fill();
+            if (lPct > 0) {
+              roundRectPath(ctx, PAD + 22, ry + 8, Math.max(8, barW * (lPct / 100)), 12, 6);
+              ctx.fillStyle = '#1a4b84';
+              ctx.fill();
+            }
+          });
+          const ctY = y + 60 + IND_ORDER.length * 56 + 6;
+          ctx.fillStyle = contrasts.length ? '#b45309' : '#065f46';
+          setFont(12.5, 700);
+          ctx.fillText(
+            contrasts.length ? `🔍 Contrast Alert / 指標與冠軍有 ${contrasts.length} 項反差觀察（詳見網頁報告）` : '✨ Strong Alignment / 選校指標與最終校系高度一致',
+            PAD + 22, ctY
+          );
+        }
+        y += indCardH + 16;
+
+        // 5. TOP 6 WISHLIST + TOP 4 PODIUM (2-COLUMN CARDS)
+        const renderSchoolGridSection = (heading, items, labelFn) => {
+          const cols = 2;
+          const cardW = (CW - 44 - 14) / cols;
+          const cardH = 114;
+          const rows = Math.ceil(items.length / cols);
+          const secH = 54 + rows * (cardH + 12) + 8;
+          fillRectCard(PAD, y, CW, secH, '#ffffff', '#e2e8f0', 16);
+          if (draw) {
+            ctx.fillStyle = '#0f172a';
+            setFont(16, 800);
+            ctx.fillText(heading, PAD + 22, y + 32);
+            items.forEach((id, idx) => {
+              const s = SCHOOL_BY_ID[id];
+              if (!s) return;
+              const col = idx % cols;
+              const row = Math.floor(idx / cols);
+              const cx = PAD + 22 + col * (cardW + 14);
+              const cy = y + 48 + row * (cardH + 12);
+              fillRectCard(cx, cy, cardW, cardH, idx === 0 ? '#fffbeb' : '#f8fafc', idx === 0 ? '#fbbf24' : '#e2e8f0', 12);
+              ctx.fillStyle = '#d45531';
+              setFont(11.5, 800);
+              ctx.fillText(labelFn(idx), cx + 14, cy + 22);
+              const fitLine = (str, size, weight) => {
+                setFont(size, weight);
+                let sOut = String(str || '');
+                while (sOut.length > 4 && ctx.measureText(sOut).width > cardW - 28) {
+                  sOut = sOut.slice(0, -2) + '…';
+                }
+                return sOut;
+              };
+              ctx.fillStyle = '#0f172a';
+              ctx.fillText(fitLine(s.schoolZh, 15, 800), cx + 14, cy + 44);
+              ctx.fillStyle = '#1a4b84';
+              ctx.fillText(fitLine(s.deptZh, 13.5, 800), cx + 14, cy + 64);
+              ctx.fillStyle = '#64748b';
+              ctx.fillText(fitLine(`${s.schoolEn} · ${s.deptEn}`, 11, 600), cx + 14, cy + 82);
+              ctx.fillText(fitLine(`📌 ${formatRouteBilingual(s)}`, 11, 600), cx + 14, cy + 100);
+            });
+          }
+          y += secH + 16;
+        };
+
+        renderSchoolGridSection('🎯 你的親選 6 個志願 / Your Top 6 Choices', f6, i => `Choice #${i + 1} / 親選志願`);
+        renderSchoolGridSection('🏆 20 場淘汰賽四強 / 20-Match Bracket Top 4', record.top4, i => ['🏆 #1 Champion 總冠軍', '🥈 #2 Runner-Up 亞軍', '🥉 #3 Semifinalist 四強', '🏅 #4 Semifinalist 四強'][i]);
+
+        // FOOTER
+        if (draw) {
+          ctx.fillStyle = '#64748b';
+          setFont(11.5, 600);
+          ctx.fillText('📌 本圖僅供升學探索與師生討論參考，正式報考規定依當年度最新官方簡章為準 / For exploration reference only.', PAD, y + 10);
+        }
+        return y + 32;
+      };
+
+      const totalH = runPass(false);
+      const dpr = 2;
+      canvas.width = W * dpr;
+      canvas.height = totalH * dpr;
+      ctx.scale(dpr, dpr);
+      runPass(true);
+      return canvas;
+    }
+
+    function handleDownloadPosterPng() {
+      const record = state.currentReport;
+      if (!record) return;
+      markStudentSubmitted(true);
+      submitToGasCloud(record, true);
+
+      const canvas = renderReportPosterCanvas(record);
+      const dataUrl = canvas.toDataURL('image/png');
+      const safeName = `${record.className}_${record.seat}_${record.name}`.replace(/[^\w\u4e00-\u9fff\-]/g, '');
+      const fileName = `SchoolCompass_${safeName || 'Report'}.png`;
+
+      $('posterPreviewImg').src = dataUrl;
+      $('posterPreviewWrap').classList.remove('hidden');
+
+      canvas.toBlob(blob => {
+        state.lastPosterBlob = blob;
+        if (blob) {
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = fileName;
+          document.body.appendChild(a);
+          a.click();
+          document.body.removeChild(a);
+          setTimeout(() => URL.revokeObjectURL(url), 3000);
+
+          if (navigator.canShare && typeof File !== 'undefined') {
+            try {
+              const testFile = new File([blob], fileName, { type: 'image/png' });
+              if (navigator.canShare({ files: [testFile] })) {
+                $('btnSharePosterPng').classList.remove('hidden');
+              }
+            } catch (e) {}
+          }
+        }
+      }, 'image/png');
+
+      $('copyFeedback').textContent = `✅ 已下載結果長圖（${fileName}）！可直接將此圖片上傳至 Google Classroom 作業。`;
     }
 
     function renderStudentReport(record) {
@@ -3335,12 +3710,21 @@
         if (state.soundEnabled) playTone(660, 60, 0.04);
       });
 
+      $('btnDownloadPosterPng').addEventListener('click', handleDownloadPosterPng);
+      $('btnSharePosterPng').addEventListener('click', () => {
+        const r = state.currentReport;
+        if (!r || !state.lastPosterBlob || !navigator.share) return;
+        const safeName = `${r.className}_${r.seat}_${r.name}`.replace(/[^\w\u4e00-\u9fff\-]/g, '');
+        const file = new File([state.lastPosterBlob], `SchoolCompass_${safeName || 'Report'}.png`, { type: 'image/png' });
+        navigator.share({ files: [file], title: 'School Compass 結果報告' }).catch(() => {});
+      });
+
       $('btnConfirmSubmit').addEventListener('click', () => {
         const txt = $('submissionTextOut').value;
-        markStudentSubmitted();
+        markStudentSubmitted(false);
         if (state.currentReport) submitToGasCloud(state.currentReport, true);
         if (navigator.clipboard && navigator.clipboard.writeText) {
-          navigator.clipboard.writeText(txt).then(() => { $('copyFeedback').textContent = '✅ 已確認繳交並複製交回訊息！'; }).catch(() => fallbackCopy());
+          navigator.clipboard.writeText(txt).then(() => { $('copyFeedback').textContent = '✅ 已確認繳交並複製備用文字交回碼！'; }).catch(() => fallbackCopy());
         } else fallbackCopy();
       });
 
