@@ -2,27 +2,27 @@
 <html lang="zh-Hant">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>School Compass｜選校指標×校系對決</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet" />
   <style>
     :root {
-      --bg: #f3f5f8;
+      --bg: #f4f6f9;
       --surface: #ffffff;
       --surface-soft: #f8fafc;
-      --border: #dfe4ec;
-      --ink: #1b2230;
-      --ink-muted: #5c6678;
+      --border: #e2e8f0;
+      --ink: #0f172a;
+      --ink-muted: #475569;
       --primary: #1a4b84;
       --primary-soft: #e7f0fb;
       --accent: #d45531;
       --accent-soft: #fcece7;
       --pub: #1a4b84;
       --pub-bg: #e7f0fb;
-      --pri: #7c3aed;
-      --pri-bg: #f3ecfe;
+      --pri: #0f766e;
+      --pri-bg: #e6f4f1;
       --mil: #166534;
       --mil-bg: #e7f6ec;
       --warn: #b45309;
@@ -31,123 +31,158 @@
       --danger-bg: #fee2e2;
       --ok: #15803d;
       --ok-bg: #dcfce7;
-      --shadow-sm: 0 2px 8px rgba(27, 34, 48, 0.06);
-      --shadow-md: 0 10px 30px rgba(27, 34, 48, 0.09);
-      --radius: 16px;
+      --shadow-sm: 0 1px 4px rgba(15, 23, 42, 0.05);
+      --shadow-md: 0 8px 24px rgba(15, 23, 42, 0.07);
+      --radius: 14px;
     }
 
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+    :is(button, a, input, select, textarea, summary, .chk-pill):focus-visible {
+      outline: 2.5px solid var(--primary);
+      outline-offset: 2px;
+    }
 
     body {
       margin: 0;
       font-family: 'Plus Jakarta Sans', 'Noto Sans TC', -apple-system, BlinkMacSystemFont, sans-serif;
       background-color: var(--bg);
-      background-image: radial-gradient(#d5dce7 1px, transparent 1px);
-      background-size: 20px 20px;
       color: var(--ink);
       line-height: 1.55;
       min-height: 100vh;
     }
 
-    .container { max-width: 750px; margin: 0 auto; padding: 16px 14px 64px; transition: max-width 0.25s ease; }
+    .container { max-width: 750px; margin: 0 auto; padding: 14px 14px 64px; transition: max-width 0.25s ease; }
     .container.wide { max-width: 1160px; }
 
-    .topbar { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 16px; }
+    .topbar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 10px; margin-bottom: 14px; }
 
     .brand-pill {
       display: inline-flex; align-items: center; gap: 6px; white-space: nowrap;
       background: var(--surface); border: 1px solid var(--border);
-      padding: 6px 11px; border-radius: 999px; font-size: 12.5px; font-weight: 700;
-      color: var(--primary); box-shadow: var(--shadow-sm); user-select: none;
+      padding: 8px 12px; min-height: 40px; border-radius: 999px; font-size: 12.5px; font-weight: 700;
+      color: var(--primary); box-shadow: var(--shadow-sm); user-select: none; cursor: pointer;
     }
 
     .btn {
-      appearance: none; border: 1px solid transparent; border-radius: 12px;
-      padding: 10px 16px; font-family: inherit; font-size: 14px; font-weight: 700;
+      appearance: none; border: 1px solid transparent; border-radius: 11px;
+      padding: 10px 16px; min-height: 42px; font-family: inherit; font-size: 14px; font-weight: 700;
       cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 6px;
-      transition: transform 0.12s ease, background-color 0.15s ease, border-color 0.15s ease;
+      transition: transform 0.12s ease, background-color 0.15s ease, border-color 0.15s ease, opacity 0.15s ease;
     }
     .btn:active { transform: scale(0.98); }
-    .btn-primary { background: var(--primary); color: #fff; box-shadow: 0 4px 14px rgba(26, 75, 132, 0.24); }
-    .btn-primary:hover { background: #133966; }
-    .btn-accent { background: var(--accent); color: #fff; box-shadow: 0 4px 14px rgba(212, 85, 49, 0.25); }
-    .btn-accent:hover { background: #b94422; }
+    .btn:disabled { opacity: 0.55; cursor: not-allowed; }
+    .btn-primary { background: var(--primary); color: #fff; box-shadow: 0 3px 10px rgba(26, 75, 132, 0.2); }
+    .btn-primary:hover:not(:disabled) { background: #133966; }
+    .btn-accent { background: var(--accent); color: #fff; box-shadow: 0 3px 10px rgba(212, 85, 49, 0.22); }
+    .btn-accent:hover:not(:disabled) { background: #b94422; }
     .btn-outline { background: var(--surface); color: var(--ink); border-color: var(--border); box-shadow: var(--shadow-sm); }
-    .btn-outline:hover { border-color: var(--primary); color: var(--primary); }
-    .btn-ghost { background: transparent; color: var(--ink-muted); padding: 6px 10px; font-size: 13px; }
-    .btn-ghost:hover { background: rgba(0,0,0,0.05); color: var(--ink); }
+    .btn-outline:hover:not(:disabled) { border-color: var(--primary); color: var(--primary); }
+    .btn-ghost { background: transparent; color: var(--ink-muted); padding: 8px 12px; min-height: 40px; font-size: 13px; }
+    .btn-ghost:hover:not(:disabled) { background: rgba(15, 23, 42, 0.05); color: var(--ink); }
     .btn-danger { background: var(--danger-bg); color: var(--danger); border-color: #fecaca; }
-    .btn-lg { width: 100%; padding: 14px 20px; font-size: 16px; border-radius: 14px; }
+    .btn-lg { width: 100%; padding: 14px 20px; min-height: 48px; font-size: 15.5px; border-radius: 12px; }
 
     .card {
       background: var(--surface); border: 1px solid var(--border);
-      border-radius: var(--radius); padding: 22px; box-shadow: var(--shadow-md); margin-bottom: 16px;
+      border-radius: var(--radius); padding: 20px; box-shadow: var(--shadow-md); margin-bottom: 16px;
+      min-width: 0; max-width: 100%;
     }
     .card-soft {
       background: var(--surface-soft); border: 1px solid var(--border);
-      border-radius: 12px; padding: 14px 16px;
+      border-radius: 10px; padding: 12px 14px; min-width: 0;
     }
+    .teacher-pane { min-width: 0; max-width: 100%; }
 
-    h1 { margin: 0 0 8px; font-size: clamp(22px, 4.5vw, 28px); line-height: 1.25; font-weight: 800; }
-    h2 { margin: 0 0 10px; font-size: 18px; font-weight: 800; }
+    h1 { margin: 0 0 8px; font-size: clamp(21px, 4.5vw, 27px); line-height: 1.28; font-weight: 800; letter-spacing: -0.01em; }
+    h2 { margin: 0 0 10px; font-size: 17.5px; font-weight: 800; }
     h3 { margin: 0 0 8px; font-size: 15px; font-weight: 700; }
-
-    .sub-en { display: block; font-size: 12.5px; font-weight: 700; color: var(--primary); letter-spacing: 0.3px; margin-bottom: 2px; }
     .muted { color: var(--ink-muted); font-size: 13px; }
 
-    .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin: 16px 0; }
+    .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin: 14px 0; }
     @media (max-width: 520px) { .form-grid { grid-template-columns: 1fr; } }
 
     .field label { display: block; font-size: 13px; font-weight: 700; margin-bottom: 5px; }
     .field input, .field select, textarea {
-      width: 100%; padding: 11px 13px; border-radius: 11px;
+      width: 100%; padding: 11px 13px; min-height: 44px; border-radius: 10px;
       border: 1.5px solid var(--border); background: #fff; font-family: inherit; font-size: 15px; color: var(--ink);
     }
     .field input:focus, .field select:focus, textarea:focus { outline: none; border-color: var(--primary); }
 
-    /* Pre-Quiz Form Sections */
+    /* Wizard & Pre-Quiz Form Sections */
+    .wizard-bar {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 14px 0 6px;
+    }
+    .wizard-step {
+      display: flex; align-items: center; gap: 8px; padding: 8px 12px; border-radius: 10px;
+      border: 1px solid var(--border); background: var(--surface-soft); color: var(--ink-muted);
+      font-size: 12.5px; font-weight: 700;
+    }
+    .wizard-step.active {
+      border-color: var(--primary); background: var(--primary-soft); color: var(--primary);
+    }
+    .wizard-step.done {
+      border-color: #bbf7d0; background: var(--ok-bg); color: var(--ok);
+    }
+    details.opt-box {
+      border: 1px solid var(--border); border-radius: 11px; background: var(--surface-soft);
+      padding: 10px 13px; margin: 12px 0;
+    }
+    details.opt-box summary {
+      cursor: pointer; font-size: 13.5px; font-weight: 700; color: var(--primary);
+      min-height: 28px; display: flex; align-items: center; gap: 6px; list-style: none;
+    }
+    details.opt-box summary::before { content: '▸'; font-size: 12px; transition: transform 0.15s; }
+    details.opt-box[open] summary::before { transform: rotate(90deg); }
+
     .sec-step {
-      display: flex; align-items: center; gap: 9px; font-size: 16.5px; font-weight: 800;
-      margin: 18px 0 10px; padding-top: 14px; border-top: 1px dashed var(--border);
+      display: flex; align-items: center; gap: 9px; font-size: 16px; font-weight: 800;
+      margin: 18px 0 10px; padding-top: 14px; border-top: 1px solid var(--border);
     }
     .sec-num {
-      width: 26px; height: 26px; border-radius: 50%; background: #ede9fe; color: #5b21b6;
-      font-size: 13px; font-weight: 800; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0;
+      width: 26px; height: 26px; border-radius: 50%; background: var(--primary-soft); color: var(--primary);
+      font-size: 13px; font-weight: 800; font-variant-numeric: tabular-nums;
+      display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0;
     }
     .sub-q-label { font-size: 13.5px; font-weight: 700; margin: 12px 0 6px; color: var(--ink); }
-    .chk-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(158px, 1fr)); gap: 7px; margin-bottom: 10px; }
+    .chk-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(168px, 1fr)); gap: 8px; margin-bottom: 10px; min-width: 0; }
     .chk-pill {
-      display: flex; align-items: center; gap: 7px; padding: 8px 10px;
+      display: flex; align-items: center; gap: 8px; padding: 9px 11px; min-height: 44px;
       border: 1.5px solid var(--border); border-radius: 10px; background: #fff;
-      font-size: 12.5px; font-weight: 600; cursor: pointer; user-select: none; line-height: 1.3;
+      font-size: 12.5px; font-weight: 600; cursor: pointer; user-select: none; line-height: 1.32;
       transition: border-color 0.14s, background-color 0.14s;
     }
-    .chk-pill input { width: 15px; height: 15px; accent-color: var(--primary); flex-shrink: 0; margin: 0; }
+    .chk-pill input { width: 16px; height: 16px; accent-color: var(--primary); flex-shrink: 0; margin: 0; }
     .chk-pill.checked { border-color: var(--primary); background: var(--primary-soft); color: var(--primary); font-weight: 700; }
     .quick-row { display: flex; flex-wrap: wrap; gap: 7px; margin-bottom: 8px; }
     .quick-pill {
-      appearance: none; border: 1.5px solid #cbd5e1; background: #f8fafc; color: var(--ink);
-      border-radius: 9px; padding: 6px 11px; font-family: inherit; font-size: 12.5px; font-weight: 700; cursor: pointer;
+      appearance: none; border: 1.5px solid var(--border); background: var(--surface-soft); color: var(--ink);
+      border-radius: 9px; padding: 8px 12px; min-height: 40px; font-family: inherit; font-size: 12.5px; font-weight: 700; cursor: pointer;
     }
     .quick-pill.active { border-color: var(--primary); background: var(--primary); color: #fff; }
-    .slider-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 10px; margin-top: 8px; }
-    .slider-card { background: #fffbf2; border: 1px solid #efe5cc; border-radius: 12px; padding: 11px 13px; }
+    .slider-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 10px; margin-top: 8px; min-width: 0; }
+    .slider-card { background: var(--surface-soft); border: 1px solid var(--border); border-radius: 10px; padding: 11px 13px; }
     .slider-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 6px; font-size: 13px; font-weight: 700; }
-    .slider-val { background: #ede9fe; color: #5b21b6; font-weight: 800; font-size: 13px; padding: 2px 9px; border-radius: 8px; min-width: 28px; text-align: center; flex-shrink: 0; }
-    .slider-card input[type="range"] { width: 100%; accent-color: #6d28d9; cursor: pointer; }
-    .slider-ends { display: flex; justify-content: space-between; font-size: 11px; color: var(--ink-muted); margin-top: 2px; }
+    .slider-val {
+      background: var(--primary-soft); color: var(--primary); font-weight: 800; font-size: 13px;
+      font-variant-numeric: tabular-nums; padding: 3px 10px; border-radius: 8px; min-width: 30px; text-align: center; flex-shrink: 0;
+    }
+    .slider-card input[type="range"] { width: 100%; accent-color: var(--primary); cursor: pointer; min-height: 28px; }
+    .slider-ends { display: flex; justify-content: space-between; font-size: 11.5px; color: var(--ink-muted); margin-top: 2px; }
 
     /* Quiz Stage */
     .quiz-hud { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 8px; }
     .round-badge {
       display: inline-flex; align-items: center; gap: 6px; font-size: 12.5px; font-weight: 800;
-      color: var(--primary); background: var(--primary-soft); padding: 4px 11px; border-radius: 999px;
+      color: var(--primary); background: var(--primary-soft); padding: 6px 12px; border-radius: 999px;
+      font-variant-numeric: tabular-nums;
     }
     .round-badge.stage2 { color: #9a3412; background: var(--accent-soft); }
 
     .timer-badge {
-      display: inline-flex; align-items: center; gap: 6px; padding: 5px 12px; border-radius: 999px;
-      font-weight: 800; font-size: 14px; background: var(--primary-soft); color: var(--primary);
+      display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px; min-height: 40px; border-radius: 999px;
+      font-weight: 800; font-size: 14px; font-variant-numeric: tabular-nums;
+      background: var(--primary-soft); color: var(--primary);
     }
     .timer-badge.warn { background: var(--warn-bg); color: var(--warn); }
     .timer-badge.urgent { background: var(--danger-bg); color: var(--danger); animation: pulseUrgent 0.7s infinite alternate; }
@@ -230,7 +265,7 @@
     .ind-row { margin-bottom: 14px; padding-bottom: 12px; border-bottom: 1px dashed var(--border); }
     .ind-row:last-child { border-bottom: none; margin-bottom: 0; padding-bottom: 0; }
     .ind-title { font-size: 14px; font-weight: 800; color: var(--ink); margin-bottom: 4px; display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
-    .ind-pill { font-size: 12px; padding: 2px 9px; border-radius: 999px; background: var(--primary-soft); color: var(--primary); font-weight: 700; white-space: nowrap; }
+    .ind-pill { font-size: 12px; padding: 2px 9px; border-radius: 999px; background: var(--primary-soft); color: var(--primary); font-weight: 700; white-space: nowrap; font-variant-numeric: tabular-nums; }
     .spectrum-bar { display: flex; height: 14px; border-radius: 999px; overflow: hidden; background: #e6e9ef; margin: 6px 0; }
     .spectrum-left { background: #1a4b84; }
     .spectrum-right { background: #d45531; }
@@ -257,16 +292,16 @@
     .tabs { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 14px; border-bottom: 1px solid var(--border); padding-bottom: 10px; }
     .tab-btn {
       appearance: none; border: 1px solid var(--border); background: var(--surface-soft); color: var(--ink-muted);
-      padding: 7px 13px; border-radius: 999px; font-family: inherit; font-size: 13px; font-weight: 700; cursor: pointer;
+      padding: 8px 13px; min-height: 40px; border-radius: 999px; font-family: inherit; font-size: 13px; font-weight: 700; cursor: pointer;
     }
     .tab-btn.active { background: var(--primary); color: #fff; border-color: var(--primary); }
 
-    .stat-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; margin-bottom: 16px; }
-    .stat-tile { background: var(--surface-soft); border: 1px solid var(--border); border-radius: 12px; padding: 12px 14px; }
-    .stat-tile .num { font-size: 24px; font-weight: 800; color: var(--primary); line-height: 1.2; }
+    .stat-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(145px, 1fr)); gap: 10px; margin-bottom: 16px; min-width: 0; }
+    .stat-tile { background: var(--surface-soft); border: 1px solid var(--border); border-radius: 10px; padding: 12px 14px; }
+    .stat-tile .num { font-size: 24px; font-weight: 800; color: var(--primary); line-height: 1.2; font-variant-numeric: tabular-nums; }
     .stat-tile .lbl { font-size: 12px; color: var(--ink-muted); font-weight: 600; }
 
-    .table-wrap { overflow-x: auto; border: 1px solid var(--border); border-radius: 12px; }
+    .table-wrap { overflow-x: auto; max-width: 100%; width: 100%; border: 1px solid var(--border); border-radius: 12px; }
     table { width: 100%; border-collapse: collapse; font-size: 13px; background: #fff; }
     th, td { padding: 9px 10px; border-bottom: 1px solid #eef0f4; text-align: left; white-space: nowrap; }
     th { background: #f4f6fa; font-weight: 800; position: sticky; top: 0; }
@@ -316,144 +351,170 @@
         <span>School Compass｜選校指標×校系對決</span>
       </div>
       <div style="display:flex; align-items:center; gap:6px; flex-shrink:0;">
-        <button id="btnSoundToggle" class="btn btn-ghost" type="button" style="font-size:12px; padding:5px 8px; white-space:nowrap;">🔇 音效關</button>
+        <button id="btnSoundToggle" class="btn btn-ghost" type="button" style="min-height:40px; font-size:12.5px; padding:8px 10px; white-space:nowrap;">🔇 音效關</button>
         <button id="btnStudentHome" class="btn btn-ghost hidden" type="button" style="white-space:nowrap;">← 返回測驗</button>
       </div>
     </div>
 
-    <!-- VIEW 1: INTRO -->
+    <!-- VIEW 1: INTRO (2-STEP WIZARD) -->
     <section id="viewIntro">
       <div class="card">
-        <span class="sub-en">DECISION INDICATORS + REAL UNIVERSITIES ARENA</span>
         <h1>看清你的選校指標，再迎戰真實校系對決！<span style="display:block;font-size:15px;font-weight:700;color:var(--ink-muted);margin-top:4px;">Clarify Your Priorities, Then Battle Real Universities</span></h1>
 
-        <div class="sec-step" style="margin-top:14px; border-top:none; padding-top:4px;">
-          <span class="sec-num">1</span>
-          <span>基本資料 / Basic Info</span>
+        <div class="wizard-bar" role="status" aria-label="測驗前置步驟">
+          <div class="wizard-step active" id="wizDot1"><span>1/2</span><span>基本與報考條件 Basic &amp; Routes</span></div>
+          <div class="wizard-step" id="wizDot2"><span>2/2</span><span>學群期待與平衡單 Clusters &amp; Priorities</span></div>
         </div>
-        <div class="form-grid" style="margin-top:8px;">
-          <div class="field">
-            <label for="inpClass">班級 Class <span style="color:var(--danger);">*</span></label>
-            <input id="inpClass" type="text" placeholder="例：AE or IT" maxlength="20" autocomplete="off" />
+
+        <!-- STEP 1: BASIC INFO + EXAM ROUTES + REGIONS -->
+        <div id="introStep1">
+          <div class="sec-step" style="margin-top:12px; border-top:none; padding-top:4px;">
+            <span class="sec-num">1</span>
+            <span>基本資料 / Basic Info</span>
           </div>
-          <div class="field">
-            <label for="inpSeat">座號 Seat No. <span style="color:var(--danger);">*</span></label>
-            <input id="inpSeat" type="number" min="1" max="60" placeholder="例：7 / e.g. 7" inputmode="numeric" />
+          <div class="form-grid" style="margin-top:8px;">
+            <div class="field">
+              <label for="inpClass">班級 Class <span style="color:var(--danger);">*</span></label>
+              <input id="inpClass" type="text" placeholder="例：AE or IT" maxlength="20" autocomplete="off" />
+            </div>
+            <div class="field">
+              <label for="inpSeat">座號 Seat No. <span style="color:var(--danger);">*</span></label>
+              <input id="inpSeat" type="number" min="1" max="60" placeholder="例：7 / e.g. 7" inputmode="numeric" />
+            </div>
+            <div class="field">
+              <label for="inpName">姓名或暱稱 Name / Nickname <span style="color:var(--danger);">*</span></label>
+              <input id="inpName" type="text" placeholder="請輸入姓名 / Enter your name" maxlength="30" autocomplete="off" />
+            </div>
+            <div class="field">
+              <label for="inpCity">目前居住縣市 Home City / County <span style="color:var(--danger);">*</span></label>
+              <select id="inpCity">
+                <option value="">請選擇縣市 / Select City</option>
+                <option value="苗栗縣">苗栗縣 Miaoli</option>
+                <option value="臺北市">臺北市 Taipei</option>
+                <option value="新北市">新北市 New Taipei</option>
+                <option value="基隆市">基隆市 Keelung</option>
+                <option value="桃園市">桃園市 Taoyuan</option>
+                <option value="新竹市">新竹市 Hsinchu City</option>
+                <option value="新竹縣">新竹縣 Hsinchu County</option>
+                <option value="臺中市">臺中市 Taichung</option>
+                <option value="彰化縣">彰化縣 Changhua</option>
+                <option value="南投縣">南投縣 Nantou</option>
+                <option value="雲林縣">雲林縣 Yunlin</option>
+                <option value="嘉義市">嘉義市 Chiayi City</option>
+                <option value="嘉義縣">嘉義縣 Chiayi County</option>
+                <option value="臺南市">臺南市 Tainan</option>
+                <option value="高雄市">高雄市 Kaohsiung</option>
+                <option value="屏東縣">屏東縣 Pingtung</option>
+                <option value="宜蘭縣">宜蘭縣 Yilan</option>
+                <option value="花蓮縣">花蓮縣 Hualien</option>
+                <option value="臺東縣">臺東縣 Taitung</option>
+                <option value="澎湖縣">澎湖縣 Penghu</option>
+                <option value="金門縣">金門縣 Kinmen</option>
+                <option value="連江縣">連江縣 Lienchiang</option>
+              </select>
+            </div>
           </div>
-          <div class="field">
-            <label for="inpName">姓名或暱稱 Name / Nickname <span style="color:var(--danger);">*</span></label>
-            <input id="inpName" type="text" placeholder="請輸入姓名 / Enter your name" maxlength="30" autocomplete="off" />
+
+          <div class="sec-step">
+            <span class="sec-num">2</span>
+            <span>就讀群科與報考管道 / Current Cluster &amp; Planned Exams</span>
           </div>
-          <div class="field">
-            <label for="inpCity">目前居住縣市 Home City / County <span style="color:var(--danger);">*</span></label>
-            <select id="inpCity">
-              <option value="">請選擇縣市 / Select City</option>
-              <option value="苗栗縣">苗栗縣 Miaoli</option>
-              <option value="臺北市">臺北市 Taipei</option>
-              <option value="新北市">新北市 New Taipei</option>
-              <option value="基隆市">基隆市 Keelung</option>
-              <option value="桃園市">桃園市 Taoyuan</option>
-              <option value="新竹市">新竹市 Hsinchu City</option>
-              <option value="新竹縣">新竹縣 Hsinchu County</option>
-              <option value="臺中市">臺中市 Taichung</option>
-              <option value="彰化縣">彰化縣 Changhua</option>
-              <option value="南投縣">南投縣 Nantou</option>
-              <option value="雲林縣">雲林縣 Yunlin</option>
-              <option value="嘉義市">嘉義市 Chiayi City</option>
-              <option value="嘉義縣">嘉義縣 Chiayi County</option>
-              <option value="臺南市">臺南市 Tainan</option>
-              <option value="高雄市">高雄市 Kaohsiung</option>
-              <option value="屏東縣">屏東縣 Pingtung</option>
-              <option value="宜蘭縣">宜蘭縣 Yilan</option>
-              <option value="花蓮縣">花蓮縣 Hualien</option>
-              <option value="臺東縣">臺東縣 Taitung</option>
-              <option value="澎湖縣">澎湖縣 Penghu</option>
-              <option value="金門縣">金門縣 Kinmen</option>
-              <option value="連江縣">連江縣 Lienchiang</option>
+          <div class="sub-q-label">目前就讀群科／類組 * / Current TVET Cluster</div>
+          <div class="field" style="max-width:420px; margin-bottom:10px;">
+            <select id="inpVocGroup">
+              <option value="">請選擇目前就讀群科 / Select Cluster</option>
+              <option value="外語群（英語類）">外語群（英語類）Applied English</option>
+              <option value="外語群（日語／其他）">外語群（日語等）Applied Foreign Lang.</option>
+              <option value="商業與管理群">商業與管理群 Business &amp; Management</option>
+              <option value="餐旅與觀光群">餐旅群 Hospitality &amp; Tourism</option>
+              <option value="設計與藝術群">設計群 Design &amp; Digital Media</option>
+              <option value="家政與幼保群">家政／幼保群 Home Econ &amp; Early Childhood</option>
+              <option value="電機與電子資電群">資電／工程類群 Electrical &amp; CS</option>
+              <option value="其他技職群科">其他技職群科 Other TVET Cluster</option>
             </select>
           </div>
+
+          <div class="sub-q-label">預計／考慮報考的升學管道（可複選，至少 1 項）* / Planned Entrance Exams</div>
+          <div id="grpExamRoutes" class="chk-grid"></div>
+
+          <div class="sec-step">
+            <span class="sec-num">3</span>
+            <span>嚮往的大學地區與屬性（可複選）* / Preferred Regions &amp; Types</span>
+          </div>
+          <div class="quick-row" id="regionQuickRow">
+            <button type="button" class="quick-pill" data-qsel="PUB">公立全選 All Public</button>
+            <button type="button" class="quick-pill" data-qsel="PRI">私立全選 All Private</button>
+            <button type="button" class="quick-pill" data-qsel="N">北部全選 North</button>
+            <button type="button" class="quick-pill" data-qsel="C">中部全選 Central</button>
+            <button type="button" class="quick-pill" data-qsel="S">南部全選 South</button>
+            <button type="button" class="quick-pill" data-qsel="E">東部/離島全選 East/Islands</button>
+          </div>
+          <div id="grpRegTier" class="chk-grid"></div>
+
+          <details id="optSchoolTypeDetails" class="opt-box">
+            <summary>🏫 嚮往的學校類型（選填，點此展開指定） / Preferred School Categories (Optional)</summary>
+            <div id="grpSchoolType" class="chk-grid" style="margin-top:10px; margin-bottom:0;"></div>
+          </details>
+
+          <div id="introStep1Error" class="notice-box notice-danger hidden"></div>
+
+          <button id="btnIntroNext" class="btn btn-primary btn-lg" type="button" style="margin-top:8px;">
+            下一步：選擇升學學群與平衡單 / Next: Clusters &amp; Priorities →
+          </button>
         </div>
 
-        <div class="sec-step">
-          <span class="sec-num">2</span>
-          <span>就讀群科、報考管道與升學學群 / Track, Exam Routes &amp; Clusters</span>
+        <!-- STEP 2: CLUSTERS + OPTIONAL FAMILY/AVOID + BALANCE SHEET + QUICK RULES -->
+        <div id="introStep2" class="hidden">
+          <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px; margin-top:12px;">
+            <button id="btnIntroBack" class="btn btn-outline" type="button">← 上一步修改條件 / Back to Step 1</button>
+            <span id="step2SummaryChip" class="muted" style="font-weight:700;"></span>
+          </div>
+
+          <div class="sec-step" style="margin-top:12px;">
+            <span class="sec-num">4</span>
+            <span>我感興趣的技高升學學群（選 1–4 個）* / Fields I'm Interested In</span>
+          </div>
+          <div id="grpInterested" class="chk-grid"></div>
+          <div id="limitWarnInterested" class="muted" style="color:var(--warn); font-weight:700; display:none;">⚠️ 最多選擇 4 個感興趣學群 / Max 4 items</div>
+
+          <details id="optFamilyAvoidDetails" class="opt-box">
+            <summary>👨‍👩‍👧 家人期待學群（最多 3 個）與較不考慮學群（選填，點此展開） / Family Picks &amp; Avoid (Optional)</summary>
+            <div class="sub-q-label" style="margin-top:10px;">家人比較希望我讀的學群（選填，最多 3 個） / Family's Preferred Fields (Optional, max 3)</div>
+            <div id="grpFamily" class="chk-grid"></div>
+            <div id="limitWarnFamily" class="muted" style="color:var(--warn); font-weight:700; display:none;">⚠️ 最多選擇 3 個家人期待學群 / Max 3 items</div>
+
+            <div class="sub-q-label">我比較不考慮的學群（選填） / Fields I'd Rather Avoid (Optional)</div>
+            <div id="grpAvoid" class="chk-grid" style="margin-bottom:0;"></div>
+          </details>
+
+          <div class="sec-step">
+            <span class="sec-num">5</span>
+            <span>校系抉擇平衡單（1 = 很不重要，5 = 很重要） / Decision Balance Sheet</span>
+          </div>
+          <p class="muted" style="margin:0 0 6px;">預設為 3 分中性，請調整你在意的關鍵項目。 / Default is 3 (neutral); adjust what matters most to you.</p>
+          <div id="balanceSlidersGrid" class="slider-grid" style="margin-bottom:16px;"></div>
+
+          <div class="card-soft" id="quickRulesBox" style="margin: 0 0 16px;">
+            <h3 style="margin-bottom: 6px;">⏱️ 作答規則 Quick Rules</h3>
+            <ul style="margin: 0; padding-left: 18px; font-size: 13.5px; color: var(--ink-muted);">
+              <li><strong>免 Google 登入 / No Login Needed</strong>：填好資料即可直接作答。</li>
+              <li><strong>1.5 秒閱題鎖定 / 1.5s Read-Lock</strong>：每題前 1.5 秒選項暫時鎖定，防止沒看題就亂點。Options unlock after 1.5s reading time.</li>
+              <li><strong>10 秒快選 ＋ 一次「+5秒」 / 10s + One "+5s"</strong>：解鎖後 10 秒內二選一；每題可按一次「+5 秒」延長，但該題<strong>果斷分數打 5 折</strong>！Using +5s halves that item's decisiveness score.</li>
+              <li><strong>果斷指數與一致性檢核 / Decisiveness &amp; Consistency</strong>：題組含「換個樣子再問一次」對照題，選得越快且前後一致，果斷指數越高。Repeated control questions check consistency; fast &amp; steady answers score higher.</li>
+              <li><strong>最終關卡 90 秒選 6 志願 / Final 90s Top-6 Pick</strong>：30 題結束後，從選贏過的校系中限時 90 秒親手選出 <strong>6 個志願</strong>，最後務必按下「<strong>📸 一鍵下載結果長圖 / Save Report PNG</strong>」！</li>
+            </ul>
+          </div>
+
+          <div id="introError" class="notice-box notice-danger hidden"></div>
+
+          <button id="btnStartQuiz" class="btn btn-primary btn-lg" type="button">
+            🚀 開始 30 題探索與校系對決 / Start Quiz
+          </button>
+
+          <p class="muted" style="text-align: center; margin-top: 12px; font-size: 12px;">
+            ⚠️ 校系名稱與招生簡章每年調整，本測驗僅供探索參考。For exploration reference only; verify annual official rules.
+          </p>
         </div>
-        <div class="sub-q-label">目前就讀群科／類組 * / Current TVET Cluster</div>
-        <div class="field" style="max-width:420px; margin-bottom:10px;">
-          <select id="inpVocGroup">
-            <option value="">請選擇目前就讀群科 / Select Cluster</option>
-            <option value="外語群（英語類）">外語群（英語類）Applied English</option>
-            <option value="外語群（日語／其他）">外語群（日語等）Applied Foreign Lang.</option>
-            <option value="商業與管理群">商業與管理群 Business &amp; Management</option>
-            <option value="餐旅與觀光群">餐旅群 Hospitality &amp; Tourism</option>
-            <option value="設計與藝術群">設計群 Design &amp; Digital Media</option>
-            <option value="家政與幼保群">家政／幼保群 Home Econ &amp; Early Childhood</option>
-            <option value="電機與電子資電群">資電／工程類群 Electrical &amp; CS</option>
-            <option value="其他技職群科">其他技職群科 Other TVET Cluster</option>
-          </select>
-        </div>
-
-        <div class="sub-q-label">預計／考慮報考的升學管道（可複選，至少 1 項）* / Planned Entrance Exams</div>
-        <div id="grpExamRoutes" class="chk-grid"></div>
-
-        <div class="sub-q-label">我感興趣的技高升學學群（選 1–4 個）* / Fields I'm Interested In (Pick 1–4)</div>
-        <div id="grpInterested" class="chk-grid"></div>
-        <div id="limitWarnInterested" class="muted" style="color:var(--warn); font-weight:700; display:none;">⚠️ 最多選擇 4 個感興趣學群 / Max 4 items</div>
-
-        <div class="sub-q-label">家人比較希望我讀的學群（選填，最多 3 個） / Family's Preferred Fields (Optional, max 3)</div>
-        <div id="grpFamily" class="chk-grid"></div>
-        <div id="limitWarnFamily" class="muted" style="color:var(--warn); font-weight:700; display:none;">⚠️ 最多選擇 3 個家人期待學群 / Max 3 items</div>
-
-        <div class="sub-q-label">我比較不考慮的學群（選填） / Fields I'd Rather Avoid (Optional)</div>
-        <div id="grpAvoid" class="chk-grid"></div>
-
-        <div class="sec-step">
-          <span class="sec-num">3</span>
-          <span>嚮往的大學地區與屬性（可複選）* / Preferred Regions &amp; Types</span>
-        </div>
-        <div class="quick-row" id="regionQuickRow">
-          <button type="button" class="quick-pill" data-qsel="PUB">公立全選 All Public</button>
-          <button type="button" class="quick-pill" data-qsel="PRI">私立全選 All Private</button>
-          <button type="button" class="quick-pill" data-qsel="N">北部全選 North</button>
-          <button type="button" class="quick-pill" data-qsel="C">中部全選 Central</button>
-          <button type="button" class="quick-pill" data-qsel="S">南部全選 South</button>
-          <button type="button" class="quick-pill" data-qsel="E">東部/離島全選 East/Islands</button>
-        </div>
-        <div id="grpRegTier" class="chk-grid"></div>
-
-        <div class="sec-step">
-          <span class="sec-num">4</span>
-          <span>嚮往的學校類型（選填，可複選） / Preferred School Categories</span>
-        </div>
-        <div id="grpSchoolType" class="chk-grid"></div>
-
-        <div class="sec-step">
-          <span class="sec-num">5</span>
-          <span>校系抉擇平衡單（1 = 很不重要，5 = 很重要） / Decision Balance Sheet</span>
-        </div>
-        <p class="muted" style="margin:0 0 6px;">Rate how important each factor is when choosing a university program (1 = Not important, 5 = Very important).</p>
-        <div id="balanceSlidersGrid" class="slider-grid" style="margin-bottom:16px;"></div>
-
-        <div class="card-soft" id="quickRulesBox" style="margin: 0 0 16px;">
-          <h3 style="margin-bottom: 6px;">⏱️ 作答規則 Quick Rules</h3>
-          <ul style="margin: 0; padding-left: 18px; font-size: 13.5px; color: var(--ink-muted);">
-            <li><strong>免 Google 登入 / No Login Needed</strong>：直接輸入班級、座號、姓名即可開始。Enter your class, seat &amp; name to start.</li>
-            <li><strong>1.5 秒閱題鎖定 / 1.5s Read-Lock</strong>：每題前 1.5 秒選項暫時鎖定，防止沒看題就亂點。Options unlock after 1.5s reading time.</li>
-            <li><strong>10 秒快選 ＋ 一次「+5秒」 / 10s + One "+5s"</strong>：解鎖後 10 秒內二選一；每題可按一次「+5 秒」延長，但該題<strong>果斷分數打 5 折</strong>！Using +5s halves that item's decisiveness score.</li>
-            <li><strong>果斷指數與一致性檢核 / Decisiveness &amp; Consistency</strong>：題組含「換個樣子再問一次」對照題，選得越快且前後一致，果斷指數越高。Repeated control questions check consistency; fast &amp; steady answers score higher.</li>
-            <li><strong>最終關卡 90 秒選 6 志願 / Final 90s Top-6 Pick</strong>：30 題結束後，從選贏過的校系中限時 90 秒親手選出 <strong>6 個志願</strong>，最後務必按下「<strong>📤 確認繳交給老師 / Submit Result</strong>」！</li>
-          </ul>
-        </div>
-
-        <div id="introError" class="notice-box notice-danger hidden"></div>
-
-        <button id="btnStartQuiz" class="btn btn-primary btn-lg" type="button">
-          🚀 開始 30 題探索與校系對決 / Start Quiz
-        </button>
-
-        <p class="muted" style="text-align: center; margin-top: 12px; font-size: 12px;">
-          ⚠️ 校系名稱與招生簡章每年調整，本測驗僅供探索參考。For exploration reference only; verify annual official rules.
-        </p>
       </div>
     </section>
 
@@ -463,7 +524,7 @@
         <div class="quiz-hud">
           <div class="round-badge" id="roundBadgeText">Stage 1 · 選校指標 1/10</div>
           <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap; justify-content:flex-end;">
-            <button id="btnPlus5s" class="btn btn-outline" type="button" style="padding:4px 10px; font-size:12px;">+5s (果斷×0.5)</button>
+            <button id="btnPlus5s" class="btn btn-outline" type="button" style="min-height:40px; padding:6px 12px; font-size:12.5px;">+5s (果斷×0.5)</button>
             <div class="timer-badge" id="timerBadge">⏱️ <span id="timerSec">10</span>s</div>
           </div>
         </div>
@@ -611,7 +672,6 @@
 
       <!-- Decisiveness & Consistency Card -->
       <div class="card">
-        <span class="sub-en">DECISIVENESS INDEX &amp; HIDDEN CONSISTENCY CHECK</span>
         <h2>⚡ 果斷指數與一致性檢核 / Decisiveness &amp; Consistency</h2>
         <div class="stat-grid" id="studentDecisivenessGrid"></div>
         <div id="consistencyCheckBox"></div>
@@ -619,7 +679,6 @@
 
       <!-- Family & Balance Alignment Card -->
       <div class="card">
-        <span class="sub-en">PRE-QUIZ ALIGNMENT · SELF VS. FAMILY &amp; BALANCE SHEET</span>
         <h2>⚖️ 自我興趣、家人期待與抉擇平衡單 / Priorities &amp; Family Alignment</h2>
         <div id="familyAlignmentBox"></div>
         <div id="balanceTopBox" style="margin-top:10px;"></div>
@@ -627,7 +686,6 @@
 
       <!-- Stage 1: 5 Pure Indicators -->
       <div class="card">
-        <span class="sub-en">STAGE 1 · FIVE UNCONFOUNDED DECISION INDICATORS</span>
         <h2>🧭 你的 5 大純選校價值觀指標 / 5 Decision Indicators</h2>
         <div id="indicatorsContainer"></div>
         <div id="contrastBox" style="margin-top: 12px;"></div>
@@ -635,7 +693,6 @@
 
       <!-- Stage 2: Top 4 Bracket Schools & Final 6 -->
       <div class="card">
-        <span class="sub-en">STAGE 2 · YOUR TOP 6 CHOICES &amp; BRACKET CHAMPIONS</span>
         <h2>🏆 你的最終 6 個志願與對決冠軍榜 / Top 6 &amp; Bracket Finalists</h2>
         <div id="final6ReportBox" style="margin-bottom:14px;"></div>
         <h3 style="margin-top:8px;">⚔️ 20 場淘汰賽四強 / 20-Match Bracket Top 4</h3>
@@ -644,7 +701,6 @@
 
       <!-- Admission Advisories -->
       <div class="card">
-        <span class="sub-en">ADMISSION ROUTES &amp; CROSS-EXAM REMINDERS</span>
         <h2>升學管道與備考提醒 / Admission Routes</h2>
         <div id="admissionAdviceWrap"></div>
         <div class="notice-box notice-warn" style="margin-top: 12px; margin-bottom: 0;">
@@ -663,7 +719,6 @@
       <div class="card">
         <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 12px;">
           <div>
-            <span class="sub-en">TEACHER ANALYTICS &amp; BULK IMPORTER (539 SCHOOLS + 5 INDICATORS)</span>
             <h1 style="margin: 0; font-size: 22px;">👩‍🏫 導師選校指標與 539 校系分析台</h1>
           </div>
           <div style="display: flex; flex-wrap: wrap; gap: 8px;">
@@ -730,7 +785,7 @@
         <!-- TAB 4 -->
         <div id="tab-students" class="teacher-pane hidden">
           <div style="display: flex; flex-wrap: wrap; gap: 10px; justify-content: space-between; align-items: center; margin-bottom: 12px;">
-            <input id="studentSearch" type="text" placeholder="搜尋班級、座號或姓名..." style="max-width: 280px; padding: 9px 12px; border-radius: 10px; border: 1.5px solid var(--border);" />
+            <input id="studentSearch" type="text" placeholder="搜尋班級、座號或姓名..." style="width: 100%; max-width: 280px; min-height: 42px; padding: 9px 12px; border-radius: 10px; border: 1.5px solid var(--border);" />
             <div class="muted" id="studentCountLabel">目前共 0 筆紀錄</div>
           </div>
           <div class="table-wrap">
@@ -762,7 +817,7 @@
         <!-- TAB 5: 539 SCHOOLS CATALOG -->
         <div id="tab-catalog" class="teacher-pane hidden">
           <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:8px; margin-bottom:10px;">
-            <input id="catalogSearch" type="text" placeholder="搜尋校名、科系、地區或管道..." style="max-width:300px; padding:9px 12px; border-radius:10px; border:1.5px solid var(--border);" />
+            <input id="catalogSearch" type="text" placeholder="搜尋校名、科系、地區或管道..." style="width: 100%; max-width: 300px; min-height: 42px; padding: 9px 12px; border-radius: 10px; border: 1.5px solid var(--border);" />
             <div class="muted" id="catalogCountLabel"></div>
           </div>
           <div class="table-wrap" style="max-height:460px; overflow-y:auto;">
@@ -2350,38 +2405,81 @@
       });
     }
 
-    function startQuiz() {
+    function setBtnBusy(btn, busy, busyLabel) {
+      if (!btn) return;
+      if (busy) {
+        if (!btn.dataset.origHtml) btn.dataset.origHtml = btn.innerHTML;
+        btn.disabled = true;
+        btn.textContent = busyLabel || '處理中...';
+      } else {
+        btn.disabled = false;
+        if (btn.dataset.origHtml) btn.innerHTML = btn.dataset.origHtml;
+      }
+    }
+
+    function validateStep1() {
       const className = $('inpClass').value.trim();
       const seat = Number($('inpSeat').value);
       const name = $('inpName').value.trim();
       const city = $('inpCity').value.trim();
       const vocGroup = $('inpVocGroup').value.trim();
       const examsList = getCheckedValues('grpExamRoutes');
+      const regTierList = getCheckedValues('grpRegTier');
+      const err1 = $('introStep1Error');
+
+      if (!className || !seat || seat < 1 || seat > 99 || !name || !city || !vocGroup) {
+        err1.textContent = '請完整填寫班級、座號（1–99）、姓名、居住縣市與目前就讀群科！ / Please complete Basic Info, City & Current Cluster.';
+        err1.classList.remove('hidden');
+        return null;
+      }
+      if (!examsList.length) {
+        err1.textContent = '請在「2. 預計／考慮報考的升學管道」至少勾選 1 項（如統測、學測、軍校或警校）！ / Please pick at least 1 planned exam route.';
+        err1.classList.remove('hidden');
+        return null;
+      }
+      if (!regTierList.length) {
+        err1.textContent = '請在「3. 嚮往的大學地區與屬性」至少勾選 1 項！ / Please select at least 1 preferred region/tier.';
+        err1.classList.remove('hidden');
+        return null;
+      }
+      err1.classList.add('hidden');
+      return { className, seat, name, city, vocGroup, examsList, regTierList };
+    }
+
+    function setIntroStep(step) {
+      const isStep2 = step === 2;
+      if (isStep2) {
+        const s1 = validateStep1();
+        if (!s1) return false;
+        $('step2SummaryChip').textContent = `${s1.className} #${s1.seat} ${s1.name} · ${s1.examsList.length} 管道 · ${s1.regTierList.length} 地區`;
+      }
+      $('introStep1').classList.toggle('hidden', isStep2);
+      $('introStep2').classList.toggle('hidden', !isStep2);
+      $('wizDot1').classList.toggle('active', !isStep2);
+      $('wizDot1').classList.toggle('done', isStep2);
+      $('wizDot2').classList.toggle('active', isStep2);
+      if (typeof window !== 'undefined' && window.scrollTo) {
+        try { window.scrollTo({ top: 0, behavior: 'smooth' }); } catch (e) {}
+      }
+      return true;
+    }
+
+    function startQuiz() {
+      const s1 = validateStep1();
+      if (!s1) {
+        setIntroStep(1);
+        return;
+      }
+      const { className, seat, name, city, vocGroup, examsList, regTierList } = s1;
       const intList = getCheckedValues('grpInterested');
       const famList = getCheckedValues('grpFamily');
       const avdList = getCheckedValues('grpAvoid');
-      const regTierList = getCheckedValues('grpRegTier');
       const schTypeList = getCheckedValues('grpSchoolType');
       const balList = Array.from($('balanceSlidersGrid').querySelectorAll('input[type="range"]')).map(el => Number(el.value || 3));
 
       const err = $('introError');
-      if (!className || !seat || seat < 1 || seat > 99 || !name || !city || !vocGroup) {
-        err.textContent = '請完整填寫班級、座號（1–99）、姓名、居住縣市與目前就讀群科！ / Please complete Basic Info, City & Current Cluster.';
-        err.classList.remove('hidden');
-        return;
-      }
-      if (!examsList.length) {
-        err.textContent = '請在「2. 預計／考慮報考的升學管道」至少勾選 1 項（如統測、學測、軍校或警校）！ / Please pick at least 1 planned exam route.';
-        err.classList.remove('hidden');
-        return;
-      }
       if (!intList.length) {
-        err.textContent = '請在「2. 我感興趣的技高升學學群」至少勾選 1 項（最多 4 項）！ / Please pick 1–4 interested clusters.';
-        err.classList.remove('hidden');
-        return;
-      }
-      if (!regTierList.length) {
-        err.textContent = '請在「3. 嚮往的大學地區與屬性」至少勾選 1 項！ / Please select at least 1 preferred region/tier.';
+        err.textContent = '請在「4. 我感興趣的技高升學學群」至少勾選 1 項（最多 4 項）！ / Please pick 1–4 interested clusters.';
         err.classList.remove('hidden');
         return;
       }
@@ -3137,28 +3235,37 @@
     function handleDownloadPosterPng() {
       const record = state.currentReport;
       if (!record) return;
+      const btn = $('btnDownloadPosterPng');
+      setBtnBusy(btn, true, '⏳ 正在繪製高畫質結果長圖...');
       markStudentSubmitted(true);
       submitToGasCloud(record, true);
 
-      const canvas = renderReportPosterCanvas(record);
-      const dataUrl = canvas.toDataURL('image/png');
       const safeName = `${record.className}_${record.seat}_${record.name}`.replace(/[^\w\u4e00-\u9fff\-]/g, '');
       const fileName = `SchoolCompass_${safeName || 'Report'}.png`;
 
-      $('posterPreviewImg').src = dataUrl;
-      $('posterPreviewWrap').classList.remove('hidden');
-
-      canvas.toBlob(blob => {
-        state.lastPosterBlob = blob;
-        if (blob) {
+      try {
+        const canvas = renderReportPosterCanvas(record);
+        canvas.toBlob(blob => {
+          setBtnBusy(btn, false);
+          state.lastPosterBlob = blob;
+          if (!blob) {
+            $('copyFeedback').textContent = '⚠️ 長圖產生失敗，請改用下方文字交回碼。';
+            return;
+          }
+          if (state.lastPosterUrl) {
+            try { URL.revokeObjectURL(state.lastPosterUrl); } catch (e) {}
+          }
           const url = URL.createObjectURL(blob);
+          state.lastPosterUrl = url;
+          $('posterPreviewImg').src = url;
+          $('posterPreviewWrap').classList.remove('hidden');
+
           const a = document.createElement('a');
           a.href = url;
           a.download = fileName;
           document.body.appendChild(a);
           a.click();
           document.body.removeChild(a);
-          setTimeout(() => URL.revokeObjectURL(url), 3000);
 
           if (navigator.canShare && typeof File !== 'undefined') {
             try {
@@ -3168,10 +3275,12 @@
               }
             } catch (e) {}
           }
-        }
-      }, 'image/png');
-
-      $('copyFeedback').textContent = `✅ 已下載結果長圖（${fileName}）！可直接將此圖片上傳至 Google Classroom 作業。`;
+          $('copyFeedback').textContent = `✅ 已下載結果長圖（${fileName}）！可直接將此圖片上傳至 Google Classroom 作業。`;
+        }, 'image/png');
+      } catch (e) {
+        setBtnBusy(btn, false);
+        $('copyFeedback').textContent = '⚠️ 繪製圖片發生錯誤，請改用下方文字交回碼。';
+      }
     }
 
     function renderStudentReport(record) {
@@ -3680,15 +3789,23 @@
     function syncFromGasPull() {
       const box = $('importReportBox');
       const pin = state.settings.teacherPin || '2026';
+      const btn = $('btnSyncGasPull');
       if (hasGasRuntime()) {
+        setBtnBusy(btn, true, '☁️ 拉取中...');
         box.innerHTML = '<div class="notice-box notice-info">☁️ 正在從 GAS 讀取全班資料...</div>';
-        google.script.run.withSuccessHandler(handlePull).withFailureHandler(e => { box.innerHTML = `<div class="notice-box notice-danger">${escapeHtml(e.message || e)}</div>`; }).fetchAllResultsForTeacher(pin);
+        google.script.run
+          .withSuccessHandler(res => { setBtnBusy(btn, false); handlePull(res); })
+          .withFailureHandler(e => { setBtnBusy(btn, false); box.innerHTML = `<div class="notice-box notice-danger">${escapeHtml(e.message || e)}</div>`; })
+          .fetchAllResultsForTeacher(pin);
         return;
       }
       const url = getActiveGasUrl();
       if (!url) { box.innerHTML = '<div class="notice-box notice-warn">請先於「⚙️ GAS 雲端與設定」填入 Web App URL！</div>'; return; }
+      setBtnBusy(btn, true, '☁️ 拉取中...');
       fetch(url, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ action: 'fetchAll', pin }) })
-        .then(r => r.json()).then(handlePull).catch(e => { box.innerHTML = `<div class="notice-box notice-danger">${escapeHtml(e.message)}</div>`; });
+        .then(r => r.json())
+        .then(res => { setBtnBusy(btn, false); handlePull(res); })
+        .catch(e => { setBtnBusy(btn, false); box.innerHTML = `<div class="notice-box notice-danger">${escapeHtml(e.message)}</div>`; });
 
       function handlePull(res) {
         if (!res || !res.ok) { box.innerHTML = `<div class="notice-box notice-danger">${escapeHtml((res && res.error) || '讀取失敗')}</div>`; return; }
@@ -3702,19 +3819,29 @@
     function syncToGasPush() {
       const box = $('importReportBox');
       const pin = state.settings.teacherPin || '2026';
+      const btn = $('btnSyncGasPush');
       if (!state.records.length) { box.innerHTML = '<div class="notice-box notice-warn">無本機紀錄可寫回。</div>'; return; }
       if (hasGasRuntime()) {
-        google.script.run.withSuccessHandler(res => {
-          box.innerHTML = res && res.ok ? `<div class="notice-box notice-ok">✅ 已同步 ${res.count} 筆至 GAS！</div>` : `<div class="notice-box notice-danger">${escapeHtml(res && res.error)}</div>`;
-        }).batchUpsertFromTeacher(pin, state.records);
+        setBtnBusy(btn, true, '☁️ 寫回中...');
+        google.script.run
+          .withSuccessHandler(res => {
+            setBtnBusy(btn, false);
+            box.innerHTML = res && res.ok ? `<div class="notice-box notice-ok">✅ 已同步 ${res.count} 筆至 GAS！</div>` : `<div class="notice-box notice-danger">${escapeHtml(res && res.error)}</div>`;
+          })
+          .withFailureHandler(e => { setBtnBusy(btn, false); box.innerHTML = `<div class="notice-box notice-danger">${escapeHtml(e.message || e)}</div>`; })
+          .batchUpsertFromTeacher(pin, state.records);
         return;
       }
       const url = getActiveGasUrl();
       if (!url) { box.innerHTML = '<div class="notice-box notice-warn">請先填入 GAS Web App URL！</div>'; return; }
+      setBtnBusy(btn, true, '☁️ 寫回中...');
       fetch(url, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ action: 'batchSync', pin, records: state.records }) })
-        .then(r => r.json()).then(res => {
+        .then(r => r.json())
+        .then(res => {
+          setBtnBusy(btn, false);
           box.innerHTML = res && res.ok ? `<div class="notice-box notice-ok">✅ 已同步 ${res.count} 筆至 GAS！</div>` : `<div class="notice-box notice-danger">${escapeHtml(res && res.error)}</div>`;
-        });
+        })
+        .catch(e => { setBtnBusy(btn, false); box.innerHTML = `<div class="notice-box notice-danger">${escapeHtml(e.message)}</div>`; });
     }
 
     function exportCsvFile() {
@@ -3737,6 +3864,8 @@
       }
       if (state.settings.defaultClass) $('inpClass').value = state.settings.defaultClass;
 
+      $('btnIntroNext').addEventListener('click', () => setIntroStep(2));
+      $('btnIntroBack').addEventListener('click', () => setIntroStep(1));
       $('btnStartQuiz').addEventListener('click', startQuiz);
       $('btnValA').addEventListener('click', () => handleStage1Pick('A'));
       $('btnValB').addEventListener('click', () => handleStage1Pick('B'));
@@ -3776,7 +3905,12 @@
 
       function fallbackCopy() { $('submissionTextOut').select(); document.execCommand('copy'); $('copyFeedback').textContent = '✅ 已確認繳交並選取複製！'; }
       $('btnRetryCloud').addEventListener('click', () => { if (state.currentReport) submitToGasCloud(state.currentReport, true); });
-      $('btnRetakeQuiz').addEventListener('click', () => { if (confirm('確定要重新探索並抽取新一輪校系嗎？')) showView('viewIntro'); });
+      $('btnRetakeQuiz').addEventListener('click', () => {
+        if (confirm('確定要重新探索並抽取新一輪校系嗎？')) {
+          setIntroStep(1);
+          showView('viewIntro');
+        }
+      });
       $('btnStudentHome').addEventListener('click', () => showView(state.currentReport ? 'viewReport' : 'viewIntro'));
 
       let tapCnt = 0, tapTimer = null;
@@ -3829,6 +3963,12 @@
 
       $('btnCloseModal').addEventListener('click', () => $('detailModal').classList.remove('open'));
       $('detailModal').addEventListener('click', e => { if (e.target === $('detailModal')) $('detailModal').classList.remove('open'); });
+      document.addEventListener('keydown', e => {
+        if (e.key === 'Escape') {
+          $('detailModal').classList.remove('open');
+          $('pinModal').classList.remove('open');
+        }
+      });
       $('btnSaveSettings').addEventListener('click', () => {
         saveSettings({ gasUrl: $('cfgGasUrl').value.trim(), teacherPin: $('cfgTeacherPin').value.trim() || '2026', defaultClass: $('cfgDefaultClass').value.trim() });
         $('settingsStatus').textContent = '✅ 已儲存設定！';
