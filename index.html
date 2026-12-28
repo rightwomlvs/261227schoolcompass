@@ -641,6 +641,7 @@
           ⏳ <strong>Not submitted yet! / 尚未按下繳交鍵！</strong>請點擊下方「一鍵下載結果長圖」存成圖片貼回 Google Classroom，系統也會同步寫入老師的雲端試算表！ Click below to save your report image (PNG) &amp; sync to teacher's Sheet.
         </div>
         <div id="cloudSubmitStatus" class="notice-box notice-info"></div>
+        <div id="d1SubmitStatus" class="notice-box notice-info" style="margin-top: 8px;"></div>
         <div style="display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px;">
           <button id="btnDownloadPosterPng" class="btn btn-accent btn-lg" type="button">📸 一鍵下載完整結果長圖 (貼回 Classroom) / Save Report PNG</button>
           <button id="btnRetryCloud" class="btn btn-outline hidden" type="button">☁️ 重新傳送 / Retry Cloud</button>
@@ -904,6 +905,10 @@
     'use strict';
 
     const EMBEDDED_GAS_URL = 'https://script.google.com/macros/s/AKfycbxtgAnvs7BxaIQQdtjG_MB23Y7ndmJVLbY-_fFSRaWbaLTgYRu6O9kN2A1DUBNZi49XLQ/exec';
+    // Cloudflare D1 API (Worker + readingtext-db / school_compass_results).
+    // Dual-write alongside the GAS Sheet sync; no secret is embedded here —
+    // teacher stats/export stay behind a token held outside this page.
+    const D1_API_URL = 'https://school-compass-api.rightwomlvs.workers.dev';
     const STORAGE_RECORDS_KEY = 'ae_school_compass_v2_records';
     const STORAGE_SETTINGS_KEY = 'ae_school_compass_v2_settings';
     const READ_LOCK_MS = 1500;
@@ -2280,6 +2285,8 @@
       currentReport: null,
       studentSubmitted: false,
       cloudSyncedTs: 0,
+      d1SyncedTs: 0,
+      d1SyncInFlightTs: 0,
       teacherUnlocked: false,
       activeWatchFilter: 'CONTRAST'
     };
@@ -2840,6 +2847,8 @@
       $('btnDownloadPosterPng').textContent = '📸 一鍵下載完整結果長圖 (貼回 Classroom) / Save Report PNG';
       $('btnConfirmSubmit').textContent = '📋 確認繳交並複製文字交回碼 / Copy Fallback Code';
       $('copyFeedback').textContent = '';
+      const d1Box = $('d1SubmitStatus');
+      if (d1Box) { d1Box.className = 'notice-box notice-info'; d1Box.textContent = ''; }
       $('posterPreviewWrap').classList.add('hidden');
       state.lastPosterBlob = null;
     }
@@ -3475,7 +3484,64 @@
       });
     }
 
+    function submitToD1Cloud(record, isExplicit) {
+      const box = $('d1SubmitStatus');
+      if (!box || !record) return;
+      if (state.d1SyncedTs === record.ts) {
+        box.className = 'notice-box notice-ok';
+        box.textContent = '✅ Synced to Cloudflare D1 database! / 已成功寫入老師的 D1 資料庫！';
+        return;
+      }
+      if (state.d1SyncInFlightTs === record.ts && !isExplicit) return;
+      state.d1SyncInFlightTs = record.ts;
+      box.className = 'notice-box notice-info';
+      box.textContent = '☁️ Syncing to Cloudflare D1... / 正在寫入 D1 資料庫...';
+      const pre = record.pre || {};
+      const finalIds = (record.finalPicks6 && record.finalPicks6.length ? record.finalPicks6 : record.top4) || [];
+      const payload = {
+        class_code: record.className || '',
+        seat_no: String(record.seat || ''),
+        display_name: record.name || '',
+        home_city: pre.city || '',
+        cluster: pre.vocGroup || '',
+        top_fields: finalIds.map(id => schoolFullLabel(id)),
+        result_summary: finalIds.length
+          ? ('Champion / 冠軍：' + schoolFullLabel(finalIds[0]) +
+             '；Top picks / 前六志願：' + finalIds.map(id => schoolFullLabel(id)).join('、') +
+             '；Decisiveness / 果斷指數：' + Number(record.decisiveness || 0) +
+             '；Consistency / 一致性：' + Number(record.consistencyPct || 0) + '%')
+          : '',
+        record
+      };
+      fetch(D1_API_URL + '/school-compass/submit', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload)
+      })
+        .then(r => r.json().then(res => ({ status: r.status, res })))
+        .then(({ status, res }) => {
+          if (status >= 200 && status < 300 && res && res.ok) {
+            state.d1SyncedTs = record.ts;
+            box.className = 'notice-box notice-ok';
+            box.textContent = '✅ Synced to Cloudflare D1 database! / 已成功寫入老師的 D1 資料庫！';
+          } else {
+            throw new Error((res && res.error) || ('HTTP ' + status));
+          }
+        })
+        .catch(() => {
+          box.className = 'notice-box notice-warn';
+          box.textContent = '⚠️ D1 sync failed — your Sheet sync / fallback code still works. / D1 資料庫寫入未成功，請按「重新傳送」再試，或用下方交回碼交給老師。';
+          const retryBtn = $('btnRetryCloud');
+          if (retryBtn) retryBtn.classList.remove('hidden');
+        })
+        .finally(() => {
+          if (state.d1SyncInFlightTs === record.ts) state.d1SyncInFlightTs = 0;
+        });
+    }
+
     function submitToGasCloud(record, isExplicit) {
+      // Dual-write: every GAS sync attempt also writes to Cloudflare D1.
+      submitToD1Cloud(record, isExplicit);
       const box = $('cloudSubmitStatus');
       const retryBtn = $('btnRetryCloud');
       retryBtn.classList.add('hidden');
